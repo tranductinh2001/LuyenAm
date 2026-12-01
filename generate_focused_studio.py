@@ -225,6 +225,10 @@ HTML_CONTENT = r"""<!DOCTYPE html>
               <i data-lucide="user" class="w-3.5 h-3.5"></i>
               <span>Chỉ Speaker 2</span>
             </button>
+            <button onclick="toggleSplitMode()" id="btn-split-mode" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#ECFDF3] text-[#15803D] border border-[#86EFAC] flex items-center gap-1.5 transition-all" title="Bật để chia nhỏ từng câu ngắn, dễ thu và ghép từng đoạn">
+              <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
+              <span id="label-split-mode">Đang chia nhỏ từng câu</span>
+            </button>
           </div>
         </div>
 
@@ -349,12 +353,7 @@ HTML_CONTENT = r"""<!DOCTYPE html>
       <audio id="merged-audio-player" controls class="w-full h-11 rounded-lg"></audio>
     </div>
 
-    <!-- 3. DANH SÁCH CÁC CÂU CỦA BÀI (THU ÂM, NGHE MẪU ĐA TỐC ĐỘ, ĐÁNH GIÁ AI KHÔNG CẦN KEY) -->
-    <div class="space-y-4" id="sentences-container">
-      <!-- Sẽ được render tự động bằng Javascript -->
-    </div>
-
-    <!-- 3.5. QUY TRÌNH AI VOICE CONVERSION (GOOGLE COLAB GPU MIỄN PHÍ) -->
+    <!-- 2.5. QUY TRÌNH AI VOICE CONVERSION (GOOGLE COLAB GPU MIỄN PHÍ) -->
     <div class="bg-gradient-to-br from-[#F8FAFC] to-[#EFF6FF] border border-[#BFDBFE] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -382,6 +381,11 @@ HTML_CONTENT = r"""<!DOCTYPE html>
           </label>
         </div>
       </div>
+    </div>
+
+    <!-- 3. DANH SÁCH CÁC CÂU CỦA BÀI (THU ÂM, NGHE MẪU ĐA TỐC ĐỘ, ĐÁNH GIÁ AI KHÔNG CẦN KEY) -->
+    <div class="space-y-4" id="sentences-container">
+      <!-- Sẽ được render tự động bằng Javascript -->
     </div>
 
     <!-- 4. KHU VỰC TẢI NHANH 10 FILE BÀI NỘP HOÀN CHỈNH SẴN CÓ -->
@@ -500,6 +504,7 @@ HTML_CONTENT = r"""<!DOCTYPE html>
     // State Variables
     let currentAudio = 1;
     let currentSpeaker = 'all';
+    let splitSentencesMode = true;
     let currentPlaybackSpeed = 1.0; // 0.75, 1.0, 1.25
     let currentSampleAudio = null;
     let currentActiveSampleBtn = null;
@@ -612,10 +617,42 @@ HTML_CONTENT = r"""<!DOCTYPE html>
       showToast('info', 'Đã đổi tốc độ', `Tốc độ đọc mẫu hiện tại: ${speed}x`);
     }
 
+    function toggleSplitMode() {
+      splitSentencesMode = !splitSentencesMode;
+      const btn = document.getElementById('btn-split-mode');
+      const lbl = document.getElementById('label-split-mode');
+      if (btn && lbl) {
+        if (splitSentencesMode) {
+          btn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-[#ECFDF3] text-[#15803D] border border-[#86EFAC] flex items-center gap-1.5 transition-all";
+          lbl.innerText = "Đang chia nhỏ từng câu";
+        } else {
+          btn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-[#667085] border border-[#E5EAF1] hover:text-[#172033] flex items-center gap-1.5 transition-all";
+          lbl.innerText = "Gộp theo lượt thoại";
+        }
+      }
+      stopSampleAudio();
+      renderSentences();
+    }
+
     function getSentenceKeyFor(audioNum, s) {
       const spk = s && s.speaker ? s.speaker : currentSpeaker;
       const idx = s && typeof s.spkIdx === 'number' ? s.spkIdx : 0;
-      return `${audioNum}_${spk}_${idx}`;
+      const sub = s && s.isSubSplit ? `_sub_${s.subIdx}` : '';
+      return `${audioNum}_${spk}_${idx}${sub}`;
+    }
+
+    function splitIntoSentences(text) {
+      if (!text) return [];
+      return text.trim().split(/(?<=[.!?])\s+/).map(p => p.trim()).filter(Boolean);
+    }
+
+    function splitGuideSentences(guideText, expectedCount) {
+      if (!guideText) return [];
+      const strictParts = guideText.trim().split(/(?<=[.!?]\s[↗↘])\s*\|\s*/).map(p => p.trim()).filter(Boolean);
+      if (strictParts.length === expectedCount) return strictParts;
+      const allParts = guideText.trim().split(/\s*\|\s*/).map(p => p.trim()).filter(Boolean);
+      if (allParts.length === expectedCount) return allParts;
+      return [guideText];
     }
 
     function getCurrentSentenceList() {
@@ -623,15 +660,44 @@ HTML_CONTENT = r"""<!DOCTYPE html>
       if (!data) return [];
       const spk1 = (data.speaker_1 || []).map((s, i) => ({ ...s, speaker: 1, spkIdx: i }));
       const spk2 = (data.speaker_2 || []).map((s, i) => ({ ...s, speaker: 2, spkIdx: i }));
-      if (currentSpeaker === 1) return spk1;
-      if (currentSpeaker === 2) return spk2;
-      const merged = [];
-      const maxLen = Math.max(spk1.length, spk2.length);
-      for (let i = 0; i < maxLen; i++) {
-        if (i < spk1.length) merged.push(spk1[i]);
-        if (i < spk2.length) merged.push(spk2[i]);
+      let baseList = [];
+      if (currentSpeaker === 1) baseList = spk1;
+      else if (currentSpeaker === 2) baseList = spk2;
+      else {
+        const maxLen = Math.max(spk1.length, spk2.length);
+        for (let i = 0; i < maxLen; i++) {
+          if (i < spk1.length) baseList.push(spk1[i]);
+          if (i < spk2.length) baseList.push(spk2[i]);
+        }
       }
-      return merged;
+
+      if (!splitSentencesMode) return baseList;
+
+      const splitList = [];
+      baseList.forEach(s => {
+        const textParts = splitIntoSentences(s.text);
+        if (textParts.length <= 1) {
+          splitList.push({ ...s, subIdx: 0, isSubSplit: false });
+          return;
+        }
+        const rawIpa = (s.ipa || '').replace(/^\/|\/$/g, '');
+        const ipaParts = splitIntoSentences(rawIpa);
+        const viParts = splitIntoSentences(s.vi || '');
+        const guideParts = splitGuideSentences(s.vi_guide || '', textParts.length);
+
+        textParts.forEach((tp, j) => {
+          splitList.push({
+            ...s,
+            text: tp,
+            ipa: ipaParts.length === textParts.length ? `/${ipaParts[j]}/` : (j === 0 ? s.ipa : ''),
+            vi: viParts.length === textParts.length ? viParts[j] : (j === 0 ? s.vi : ''),
+            vi_guide: guideParts.length === textParts.length ? guideParts[j] : (j === 0 ? s.vi_guide : ''),
+            subIdx: j,
+            isSubSplit: true
+          });
+        });
+      });
+      return splitList;
     }
 
     // Stop currently playing sample audio
@@ -660,6 +726,11 @@ HTML_CONTENT = r"""<!DOCTYPE html>
 
       const chosenSpeed = (typeof speed === 'number' && speed > 0) ? speed : currentPlaybackSpeed;
       stopSampleAudio();
+
+      if (s.isSubSplit) {
+        speakWebSpeech(s.text, chosenSpeed, btnElement);
+        return;
+      }
 
       const samplePath = `sample_audio/audio_${currentAudio}_spk_${s.speaker}_sent_${s.spkIdx}.mp3`;
       const audio = new Audio(samplePath);
@@ -763,11 +834,16 @@ HTML_CONTENT = r"""<!DOCTYPE html>
               </div>
             </div>
 
-            <!-- Nội Dung Lời Thoại & Phiên Âm IPA -->
+            <!-- Nội Dung Lời Thoại, Ngữ Điệu Tiếng Việt & Phiên Âm IPA -->
             <div class="space-y-1.5">
               <div class="text-base sm:text-lg font-bold text-[#172033] tracking-tight leading-relaxed">
                 ${escapeHtml(s.text)}
               </div>
+              ${s.vi_guide ? `
+                <div class="px-3 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-xs sm:text-sm text-[#92400E] font-semibold leading-relaxed">
+                  <span class="font-bold text-[#B45309]">🗣️ Đọc theo ngữ điệu:</span> ${escapeHtml(s.vi_guide)}
+                </div>
+              ` : ''}
               ${s.ipa ? `<div class="text-xs text-[#1D4ED8] font-mono tracking-wider font-semibold">${escapeHtml(s.ipa)}</div>` : ''}
               ${s.vi ? `<div class="text-xs text-[#667085] italic">${escapeHtml(s.vi)}</div>` : ''}
             </div>
@@ -1712,6 +1788,7 @@ HTML_CONTENT = r"""<!DOCTYPE html>
     // Explicitly bind all public functions to window for 100% inline onclick reliability
     window.selectAudio = selectAudio;
     window.selectSpeaker = selectSpeaker;
+    window.toggleSplitMode = toggleSplitMode;
     window.setGlobalSpeed = setGlobalSpeed;
     window.playNativeSample = playNativeSample;
     window.stopSampleAudio = stopSampleAudio;
