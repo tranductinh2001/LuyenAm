@@ -162,49 +162,57 @@
         "speaker": "Karen Cook",
         "text": "Would you like some cream in your coffee, Mrs. Clark?",
         "vi": "Cô có muốn thêm chút kem vào cà phê không, cô Clark?",
-        "vi_guide": "Uút-du LÁIK xăm KRIIM in do KÓ-fi, MÍ-sịz KLAAK? ↗"
+        "vi_guide": "Uút-du LÁIK xăm KRIIM in do KÓ-fi, MÍ-sịz KLAAK? ↗",
+        "ipa": "/wʊd ju laɪk səm kriːm ɪn jə ˈkɒfi, ˈmɪsɪz klɑːk?/"
       },
       {
         "speaker": "Kate Clark",
         "text": "Call me Kate, Karen.",
         "vi": "Cứ gọi tôi là Kate đi, Karen.",
-        "vi_guide": "KOOL mi KÊIT, KE-rần. ↘"
+        "vi_guide": "KOOL mi KÊIT, KE-rần. ↘",
+        "ipa": "/kɔːl mi keɪt, ˈkærən./"
       },
       {
         "speaker": "Karen Cook",
         "text": "OK... Cream... Kate?",
         "vi": "Vâng... Kem nhé, Kate?",
-        "vi_guide": "Ôu-KÊI... KRIIM... KÊIT? ↗"
+        "vi_guide": "Ôu-KÊI... KRIIM... KÊIT? ↗",
+        "ipa": "/əʊˈkeɪ... kriːm... keɪt?/"
       },
       {
         "speaker": "Kate Clark",
         "text": "No thanks, Karen. But I'd like a little milk. Thanks.",
         "vi": "Không cần đâu, Karen. Nhưng tôi muốn một ít sữa. Cảm ơn.",
-        "vi_guide": "NÂU THANHKS, KE-rần. ↘ | Bớt aid LÁIK ơ lí-tồ MIUK. ↘ | THANHKS. ↘"
+        "vi_guide": "NÂU THANHKS, KE-rần. ↘ | Bớt aid LÁIK ơ lí-tồ MIUK. ↘ | THANHKS. ↘",
+        "ipa": "/nəʊ θæŋks, ˈkærən. bət aɪd laɪk ə ˈlɪtl mɪlk. θæŋks./"
       },
       {
         "speaker": "Karen Cook",
         "text": "Would you like some little cream cakes, Kate?",
         "vi": "Chị có muốn ăn vài chiếc bánh kem nhỏ không, Kate?",
-        "vi_guide": "Uút-du LÁIK xăm lí-tồ KRIIM KÊIKS, KÊIT? ↗"
+        "vi_guide": "Uút-du LÁIK xăm lí-tồ KRIIM KÊIKS, KÊIT? ↗",
+        "ipa": "/wʊd ju laɪk səm ˈlɪtl kriːm keɪks, keɪt?/"
       },
       {
         "speaker": "Kate Clark",
         "text": "Thank you. Did you make them?",
         "vi": "Cảm ơn chị. Chị tự làm đấy à?",
-        "vi_guide": "THANH-kiu. ↘ | Đít-du MÊIK đờm? ↗"
+        "vi_guide": "THANH-kiu. ↘ | Đít-du MÊIK đờm? ↗",
+        "ipa": "/θæŋk juː. dɪd ju meɪk ðem?/"
       },
       {
         "speaker": "Karen Cook",
         "text": "Yes. Take two. Here's a cake fork, and here's a...",
         "vi": "Vâng. Lấy hai cái đi. Đây là nĩa ăn bánh, còn đây là...",
-        "vi_guide": "IÉT. ↘ | TÊIK TUU. ↘ | Hiaz-ơ KÊIK FOOK, ən hiaz-ơ... ↘"
+        "vi_guide": "IÉT. ↘ | TÊIK TUU. ↘ | Hiaz-ơ KÊIK FOOK, ən hiaz-ơ... ↘",
+        "ipa": "/jes. teɪk tuː. hɪəz ə keɪk fɔːk, ənd hɪəz ə.../"
       },
       {
         "speaker": "Kate Clark",
         "text": "Excuse me, Karen. But what's that next to your bookshelf? Is it a clock?",
         "vi": "Xin lỗi Karen. Cái gì ở cạnh giá sách kia thế? Có phải cái đồng hồ không?",
-        "vi_guide": "Ik-SKIU-z mi, KE-rần. ↘ | Bớt uóts ĐÁT nékst tơ do BÚK-seo? ↘ | Iz-ịt-ơ KLÓK? ↗"
+        "vi_guide": "Ik-SKIU-z mi, KE-rần. ↘ | Bớt uóts ĐÁT nékst tơ do BÚK-seo? ↘ | Iz-ịt-ơ KLÓK? ↗",
+        "ipa": "/ɪkˈskjuːz mi, ˈkærən. bət wɒts ðæt nekst tə jə ˈbʊkʃelf? ɪz ɪt ə klɒk?/"
       }
     ]
   },
@@ -359,37 +367,43 @@
         "speaker": "Christina",
         "text": "What would you like to eat, Peter? The cheese sandwiches are the cheapest.",
         "vi": "Cậu muốn ăn gì, Peter? Bánh mì kẹp phô mai là rẻ nhất đấy.",
-        "vi_guide": "Uót uút-du LÁIK tơ IIT, PI-tơ? ↘ | Đơ CHIIZ XÁN-uých-ịz a đơ CHII-pịst. ↘"
+        "vi_guide": "Uót uút-du LÁIK tơ IIT, PI-tơ? ↘ | Đơ CHIIZ XÁN-uých-ịz a đơ CHII-pịst. ↘",
+        "ipa": "/wɒt wʊd ju laɪk tu iːt, ˈpiːtə? ðə tʃiːz ˈsænwɪdʒɪz ə ðə ˈtʃiːpɪst./"
       },
       {
         "speaker": "Peter",
         "text": "Er... mmm... oh, a cheese sandwich, please, Christina.",
         "vi": "Ờ... ừm... cho tớ một bánh mì phô mai nhé, Christina.",
-        "vi_guide": "Ơ... ừm... ôu, ơ CHIIZ XÁN-uých, PLIIZ, Krít-STII-nơ. ↘"
+        "vi_guide": "Ơ... ừm... ôu, ơ CHIIZ XÁN-uých, PLIIZ, Krít-STII-nơ. ↘",
+        "ipa": "/ɜː... mmm... əʊ, ə tʃiːz ˈsænwɪdʒ, pliːz, krɪˈstiːnə./"
       },
       {
         "speaker": "Christina",
         "text": "Cheese... mmm... Janine? Would you like a beef sandwich or a cheese sandwich?",
         "vi": "Phô mai... ừm... Janine? Cậu muốn bánh mì thịt bò hay phô mai?",
-        "vi_guide": "CHIIZ... ừm... Giơ-NIIN? ↗ | Uút-du LÁIK ơ BIIF XÁN-uých or ơ CHIIZ XÁN-uých? ↗"
+        "vi_guide": "CHIIZ... ừm... Giơ-NIIN? ↗ | Uút-du LÁIK ơ BIIF XÁN-uých or ơ CHIIZ XÁN-uých? ↗",
+        "ipa": "/tʃiːz... mmm... dʒəˈniːn? wʊd ju laɪk ə biːf ˈsænwɪdʒ ɔːr ə tʃiːz ˈsænwɪdʒ?/"
       },
       {
         "speaker": "Janine",
         "text": "A cheese sandwich, please.",
         "vi": "Cho tớ một bánh mì phô mai nhé.",
-        "vi_guide": "Ơ CHIIZ XÁN-uých, PLIIZ. ↘"
+        "vi_guide": "Ơ CHIIZ XÁN-uých, PLIIZ. ↘",
+        "ipa": "/ə tʃiːz ˈsænwɪdʒ, pliːz./"
       },
       {
         "speaker": "Peter",
         "text": "What about you, Christina? Would you like cheese or beef?",
         "vi": "Còn cậu thì sao, Christina? Cậu chọn phô mai hay thịt bò?",
-        "vi_guide": "Uót-ơ-BAO IU, Krít-STII-nơ? ↘ | Uút-du LÁIK CHIIZ or BIIF? ↗"
+        "vi_guide": "Uót-ơ-BAO IU, Krít-STII-nơ? ↘ | Uút-du LÁIK CHIIZ or BIIF? ↗",
+        "ipa": "/wɒt əˈbaʊt juː, krɪˈstiːnə? wʊd ju laɪk tʃiːz ɔː biːf?/"
       },
       {
         "speaker": "Waitress",
         "text": "Are you all ready to order? What would you like to eat?",
         "vi": "Quý khách đã sẵn sàng gọi món chưa ạ? Quý khách dùng gì ạ?",
-        "vi_guide": "A iu OOL RÉ-đi tơ OO-đơ? ↗ | Uót uút-du LÁIK tơ IIT? ↘"
+        "vi_guide": "A iu OOL RÉ-đi tơ OO-đơ? ↗ | Uót uút-du LÁIK tơ IIT? ↘",
+        "ipa": "/ɑː ju ɔːl ˈredi tu ˈɔːdə? wɒt wʊd ju laɪk tu iːt?/"
       }
     ]
   },
@@ -562,25 +576,29 @@
         "speaker": "Christina",
         "text": "Er, we'll have one beef sandwich, two cheese sandwiches and, mmm, tea for me.",
         "vi": "Ờ, chúng tôi lấy một bánh mì thịt bò, hai bánh mì phô mai và... ừm, trà cho tôi nhé.",
-        "vi_guide": "Ơ, uiu hơv UĂN BIIF XÁN-uých, ↗ TUU CHIIZ XÁN-uých-ịz ən, ừm, TII pho MII. ↘"
+        "vi_guide": "Ơ, uiu hơv UĂN BIIF XÁN-uých, ↗ TUU CHIIZ XÁN-uých-ịz ən, ừm, TII pho MII. ↘",
+        "ipa": "/ɜː, wiːl hæv wʌn biːf ˈsænwɪdʒ, tuː tʃiːz ˈsænwɪdʒɪz ənd, mmm, tiː fə miː./"
       },
       {
         "speaker": "Janine",
         "text": "Tea for me too, please.",
         "vi": "Cho tôi một trà nữa nhé.",
-        "vi_guide": "TII pho MII TUU, PLIIZ. ↘"
+        "vi_guide": "TII pho MII TUU, PLIIZ. ↘",
+        "ipa": "/tiː fə mi tuː, pliːz./"
       },
       {
         "speaker": "Peter",
         "text": "Yes, make that three teas, please.",
         "vi": "Vâng, cho thành ba ly trà luôn ạ.",
-        "vi_guide": "IÉT, mêik đát RII TIIZ, PLIIZ. ↘"
+        "vi_guide": "IÉT, mêik đát RII TIIZ, PLIIZ. ↘",
+        "ipa": "/jes, meɪk ðæt θriː tiːz, pliːz./"
       },
       {
         "speaker": "Waitress",
         "text": "One beef sandwich, two cheese sandwiches and three teas.",
         "vi": "Một bánh mì thịt bò, hai bánh mì phô mai và ba trà ạ.",
-        "vi_guide": "UĂN BIIF XÁN-uých, ↗ TUU CHIIZ XÁN-uých-ịz ən RII TIIZ. ↘"
+        "vi_guide": "UĂN BIIF XÁN-uých, ↗ TUU CHIIZ XÁN-uých-ịz ən RII TIIZ. ↘",
+        "ipa": "/wʌn biːf ˈsænwɪdʒ, tuː tʃiːz ˈsænwɪdʒɪz ənd θriː tiːz./"
       }
     ]
   },
@@ -717,49 +735,57 @@
         "speaker": "Bill",
         "text": "Good evening, Mrs Lee.",
         "vi": "Chào buổi tối, cô Lee.",
-        "vi_guide": "Gút IIV-ninh, MÍ-sịz LII. ↘"
+        "vi_guide": "Gút IIV-ninh, MÍ-sịz LII. ↘",
+        "ipa": "/ɡʊd ˈiːvnɪŋ, ˈmɪsɪz liː./"
       },
       {
         "speaker": "Gina",
         "text": "Is Kim in?",
         "vi": "Kim có ở nhà không ạ?",
-        "vi_guide": "Iz KIM IN? ↗"
+        "vi_guide": "Iz KIM IN? ↗",
+        "ipa": "/ɪz kɪm ɪn?/"
       },
       {
         "speaker": "Bill",
         "text": "Is he coming to the cinema, Mrs Lee? It's the Children's Film Festival.",
         "vi": "Cậu ấy có đi xem phim không cô Lee? Hôm nay là Liên hoan phim Thiếu nhi đấy ạ.",
-        "vi_guide": "Iz hi KĂ-minh tơ đơ XÍ-nơ-mơ, MÍ-sịz LII? ↗ | Íts đơ CHIU-đrầnz FIUM FÉ-stì-vồ. ↘"
+        "vi_guide": "Iz hi KĂ-minh tơ đơ XÍ-nơ-mơ, MÍ-sịz LII? ↗ | Íts đơ CHIU-đrầnz FIUM FÉ-stì-vồ. ↘",
+        "ipa": "/ɪz hi ˈkʌmɪŋ tə ðə ˈsɪnəmə, ˈmɪsɪz liː? ɪts ðə ˈtʃɪldrənz fɪlm ˈfestɪvl./"
       },
       {
         "speaker": "Mrs Lee",
         "text": "Kim's ill.",
         "vi": "Kim bị ốm rồi.",
-        "vi_guide": "KIMZ IU. ↘"
+        "vi_guide": "KIMZ IU. ↘",
+        "ipa": "/kɪmz ɪl./"
       },
       {
         "speaker": "Bill",
         "text": "Here he is!",
         "vi": "Cậu ấy đây rồi!",
-        "vi_guide": "HIA hi IZ! ↘"
+        "vi_guide": "HIA hi IZ! ↘",
+        "ipa": "/hɪə hi ɪz!/"
       },
       {
         "speaker": "Gina",
         "text": "Hi, Kim!",
         "vi": "Chào Kim!",
-        "vi_guide": "HAI, KIM! ↘"
+        "vi_guide": "HAI, KIM! ↘",
+        "ipa": "/haɪ, kɪm!/"
       },
       {
         "speaker": "Kim",
         "text": "Hi, Gina! Hi, Bill!",
         "vi": "Chào Gina! Chào Bill!",
-        "vi_guide": "HAI, GI-nơ! ↘ | HAI, BIU! ↘"
+        "vi_guide": "HAI, GI-nơ! ↘ | HAI, BIU! ↘",
+        "ipa": "/haɪ, ˈdʒiːnə! haɪ, bɪl!/"
       },
       {
         "speaker": "Mrs Lee",
         "text": "Listen, Kim.",
         "vi": "Nghe mẹ nói này, Kim.",
-        "vi_guide": "LÍ-sần, KIM. ↘"
+        "vi_guide": "LÍ-sần, KIM. ↘",
+        "ipa": "/ˈlɪsn, kɪm./"
       }
     ]
   },
@@ -962,67 +988,78 @@
         "speaker": "Eddie",
         "text": "Help yourself to Mexican food, Adele. It's on the kitchen bench.",
         "vi": "Tự nhiên dùng đồ ăn Mexico nhé, Adele. Nó ở trên bàn bếp ấy.",
-        "vi_guide": "HÉLP do-XEO tơ MÉK-xì-kần FUUD, ơ-ĐEO. ↘ | Íts on đơ KÍ-chần BENCH. ↘"
+        "vi_guide": "HÉLP do-XEO tơ MÉK-xì-kần FUUD, ơ-ĐEO. ↘ | Íts on đơ KÍ-chần BENCH. ↘",
+        "ipa": "/help jɔːˈself tə ˈmeksɪkən fuːd, əˈdel. ɪts ɒn ðə ˈkɪtʃɪn bentʃ./"
       },
       {
         "speaker": "Emily",
         "text": "And there's French bread on the shelf.",
         "vi": "Và có bánh mì Pháp trên kệ nữa.",
-        "vi_guide": "An đez FRENCH BRÉT on đơ SEO-f. ↘"
+        "vi_guide": "An đez FRENCH BRÉT on đơ SEO-f. ↘",
+        "ipa": "/ənd ðeəz frentʃ bred ɒn ðə ʃelf./"
       },
       {
         "speaker": "Ben",
         "text": "Can I get you a drink, Adele?",
         "vi": "Tớ lấy cho cậu một ly nước nhé, Adele?",
-        "vi_guide": "Kən-ai GÉT-iu ơ ĐRINK, ơ-ĐEO? ↗"
+        "vi_guide": "Kən-ai GÉT-iu ơ ĐRINK, ơ-ĐEO? ↗",
+        "ipa": "/kæn aɪ ɡet ju ə drɪŋk, əˈdel?/"
       },
       {
         "speaker": "Adele",
         "text": "Yes, thanks, Ben. Some lemonade with a bit of ice in it.",
         "vi": "Ừ, cảm ơn Ben. Cho tớ nước chanh với một ít đá nhé.",
-        "vi_guide": "IÉT, THANHKS, BEN. ↘ | Xăm LE-mần-nêid uýt-ơ BÍT-ơv AIS in-ịt. ↘"
+        "vi_guide": "IÉT, THANHKS, BEN. ↘ | Xăm LE-mần-nêid uýt-ơ BÍT-ơv AIS in-ịt. ↘",
+        "ipa": "/jes, θæŋks, ben. səm ˌleməˈneɪd wɪð ə bɪt əv aɪs ɪn ɪt./"
       },
       {
         "speaker": "Emma",
         "text": "Have you met my friend Adele yet, Kevin?",
         "vi": "Cậu đã gặp bạn tớ Adele chưa, Kevin?",
-        "vi_guide": "Hơv-iu MÉT mai FREN ơ-ĐEO iét, KÉ-vìn? ↗"
+        "vi_guide": "Hơv-iu MÉT mai FREN ơ-ĐEO iét, KÉ-vìn? ↗",
+        "ipa": "/hæv ju met maɪ frend əˈdel jet, ˈkevɪn?/"
       },
       {
         "speaker": "Kevin",
         "text": "Yes, I've just met her. She's very friendly.",
         "vi": "Rồi, tớ vừa mới gặp. Cô ấy rất thân thiện.",
-        "vi_guide": "IÉT, aiv CHỚT MÉT hơ. ↘ | Siiz VE-ri FREN-li. ↘"
+        "vi_guide": "IÉT, aiv CHỚT MÉT hơ. ↘ | Siiz VE-ri FREN-li. ↘",
+        "ipa": "/jes, aɪv dʒʌst met hɜː. ʃiːz ˈveri ˈfrendli./"
       },
       {
         "speaker": "Ben",
         "text": "How did you spend your holiday, Adele?",
         "vi": "Kỳ nghỉ vừa rồi cậu đi đâu thế, Adele?",
-        "vi_guide": "HAO đít-du SPEN do HÓ-lì-đêi, ơ-ĐEO? ↘"
+        "vi_guide": "HAO đít-du SPEN do HÓ-lì-đêi, ơ-ĐEO? ↘",
+        "ipa": "/haʊ dɪd ju spend jə ˈhɒlɪdeɪ, əˈdel?/"
       },
       {
         "speaker": "Adele",
         "text": "I went to South America with my best friend Kerrie.",
         "vi": "Tớ đi Nam Mỹ cùng bạn thân Kerrie.",
-        "vi_guide": "Ai UEN tơ XAO-th ơ-ME-rì-kơ uýt mai BÉST FREN KE-ri. ↘"
+        "vi_guide": "Ai UEN tơ XAO-th ơ-ME-rì-kơ uýt mai BÉST FREN KE-ri. ↘",
+        "ipa": "/aɪ went tə saʊθ əˈmerɪkə wɪð maɪ best frend ˈkeri./"
       },
       {
         "speaker": "Emma",
         "text": "We're all jealous!",
         "vi": "Tụi tớ ghen tị quá đi!",
-        "vi_guide": "Uia OOL GE-lợt! ↘"
+        "vi_guide": "Uia OOL GE-lợt! ↘",
+        "ipa": "/wɪər ɔːl ˈdʒeləs!/"
       },
       {
         "speaker": "Eddie",
         "text": "Was it expensive?",
         "vi": "Chuyến đi có đắt đỏ không?",
-        "vi_guide": "Uơz-ịt ik-SPEN-xìv? ↗"
+        "vi_guide": "Uơz-ịt ik-SPEN-xìv? ↗",
+        "ipa": "/wɒz ɪt ɪkˈspensɪv?/"
       },
       {
         "speaker": "Adele",
         "text": "Not very. But I spent everything. I haven't any money left.",
         "vi": "Không đắt lắm. Nhưng tớ tiêu sạch hết rồi, chẳng còn đồng nào nữa.",
-        "vi_guide": "NÓT VE-ri. ↘ | Bớt ai SPENT É-vri-thinh. ↘ | Ai HÁ-vần E-ni MÁ-ni LÉFT. ↘"
+        "vi_guide": "NÓT VE-ri. ↘ | Bớt ai SPENT É-vri-thinh. ↘ | Ai HÁ-vần E-ni MÁ-ni LÉFT. ↘",
+        "ipa": "/nɒt ˈveri. bət aɪ spent ˈevriθɪŋ. aɪ ˈhævnt ˈeni ˈmʌni left./"
       }
     ]
   },
@@ -1135,49 +1172,57 @@
         "speaker": "Jasmine",
         "text": "Honey, why are you so sad? Why are you so unhappy? I don't understand.",
         "vi": "Anh yêu, sao anh buồn thế? Sao anh không vui vậy? Em không hiểu.",
-        "vi_guide": "HĂ-ni, UAI a iu xâu XÁT? ↘ | UAI a iu xâu ăn-HÁ-pi? ↘ | Ai ĐÔN ăn-đơ-STÁN. ↘"
+        "vi_guide": "HĂ-ni, UAI a iu xâu XÁT? ↘ | UAI a iu xâu ăn-HÁ-pi? ↘ | Ai ĐÔN ăn-đơ-STÁN. ↘",
+        "ipa": "/ˈhʌni, waɪ ɑː ju səʊ sæd? waɪ ɑː ju səʊ ʌnˈhæpi? aɪ dəʊnt ˌʌndəˈstænd./"
       },
       {
         "speaker": "Duncan",
         "text": "You don't love me, Jasmine.",
         "vi": "Em không yêu anh, Jasmine.",
-        "vi_guide": "Iu ĐÔN LẮV mi, GIÁT-mìn. ↘"
+        "vi_guide": "Iu ĐÔN LẮV mi, GIÁT-mìn. ↘",
+        "ipa": "/ju dəʊnt lʌv mi, ˈdʒæzmɪn./"
       },
       {
         "speaker": "Jasmine",
         "text": "But Duncan, I love you very much!",
         "vi": "Nhưng Duncan à, em yêu anh nhiều lắm!",
-        "vi_guide": "Bớt ĐĂN-kần, ai LẮV iu VE-ri MẮCH! ↘"
+        "vi_guide": "Bớt ĐĂN-kần, ai LẮV iu VE-ri MẮCH! ↘",
+        "ipa": "/bət ˈdʌŋkən, aɪ lʌv ju ˈveri mʌtʃ!/"
       },
       {
         "speaker": "Duncan",
         "text": "That's untrue, Jasmine. You love my cousin.",
         "vi": "Không đúng đâu, Jasmine. Em thích anh họ của anh.",
-        "vi_guide": "Đáts ăn-TRUU, GIÁT-mìn. ↘ | Iu LẮV mai KÁ-zần. ↘"
+        "vi_guide": "Đáts ăn-TRUU, GIÁT-mìn. ↘ | Iu LẮV mai KÁ-zần. ↘",
+        "ipa": "/ðæts ʌnˈtruː, ˈdʒæzmɪn. ju lʌv maɪ ˈkʌzn./"
       },
       {
         "speaker": "Jasmine",
         "text": "Justin?",
         "vi": "Justin hả?",
-        "vi_guide": "GIÁT-stìn? ↗"
+        "vi_guide": "GIÁT-stìn? ↗",
+        "ipa": "/ˈdʒʌstɪn?/"
       },
       {
         "speaker": "Duncan",
         "text": "No, his brother.",
         "vi": "Không, anh trai cậu ấy cơ.",
-        "vi_guide": "NÂU, hiz BRÁ-đơ. ↘"
+        "vi_guide": "NÂU, hiz BRÁ-đơ. ↘",
+        "ipa": "/nəʊ, hɪz ˈbrʌðə./"
       },
       {
         "speaker": "Jasmine",
         "text": "Dudley?",
         "vi": "Dudley à?",
-        "vi_guide": "ĐẮT-li? ↗"
+        "vi_guide": "ĐẮT-li? ↗",
+        "ipa": "/ˈdʌdli?/"
       },
       {
         "speaker": "Duncan",
         "text": "No. Stop being funny, Jasmine. Not that one. The other brother, Hunter. You think he's lovely and I'm unattractive.",
         "vi": "Không. Đừng đùa nữa Jasmine. Không phải người đó. Người anh kia kìa, Hunter. Em thấy anh ta đáng yêu còn anh thì kém hấp dẫn.",
-        "vi_guide": "NÂU. ↘ | STÓP BII-inh FĂ-ni, GIÁT-mìn. ↘ | Đì Á-đơ BRÁ-đơ, HĂN-tơ. ↘ | Iu THINH hiiz LẮV-li ən aim ăn-ơ-TRÁK-tìv. ↘"
+        "vi_guide": "NÂU. ↘ | STÓP BII-inh FĂ-ni, GIÁT-mìn. ↘ | Đì Á-đơ BRÁ-đơ, HĂN-tơ. ↘ | Iu THINH hiiz LẮV-li ən aim ăn-ơ-TRÁK-tìv. ↘",
+        "ipa": "/nəʊ. stɒp ˈbiːɪŋ ˈfʌni, ˈdʒæzmɪn. nɒt ðæt wʌn. ði ˈʌðə ˈbrʌðə, ˈhʌntə. ju θɪŋk hiːz ˈlʌvli ənd aɪm ˌʌnəˈtræktɪv./"
       }
     ]
   }

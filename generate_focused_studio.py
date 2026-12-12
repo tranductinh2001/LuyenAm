@@ -169,11 +169,11 @@ HTML_CONTENT = r"""<!DOCTYPE html>
   <!-- ============================================== -->
   <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-6">
 
-    <!-- TOP MODE SWITCHER: ÔN THI CUỐI KÌ vs BÀI TẬP AUDIO 1-5 -->
+    <!-- TOP MODE SWITCHER: LUYỆN ÂM CƠ BẢN vs BÀI TẬP AUDIO 1-5 -->
     <div class="bg-white border border-[#E5EAF1] rounded-2xl p-2 shadow-sm flex flex-col sm:flex-row gap-2">
       <button onclick="switchAppMode('exam')" id="nav-mode-exam" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-[#101D35] text-white shadow-sm flex items-center justify-center gap-2 transition-all">
         <i data-lucide="graduation-cap" class="w-4 h-4 text-[#38BDF8]"></i>
-        <span>Ôn Thi Cuối Kì (6 Bộ Đề • 3 Part)</span>
+        <span>Luyện Âm Cơ Bản (6 Bộ Đề • 3 Part)</span>
       </button>
       <button onclick="switchAppMode('audio')" id="nav-mode-audio" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-[#F8FAFC] text-[#475569] hover:text-[#101D35] hover:bg-[#F1F5F9] flex items-center justify-center gap-2 transition-all">
         <i data-lucide="headphones" class="w-4 h-4 text-[#1D4ED8]"></i>
@@ -190,7 +190,7 @@ HTML_CONTENT = r"""<!DOCTYPE html>
         <div>
           <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5">
             <label class="text-xs font-bold text-[#172033] uppercase tracking-wider flex items-center gap-1.5">
-              <i data-lucide="layers" class="w-3.5 h-3.5 text-[#1D4ED8]"></i> 1. Chọn Bộ Đề Ôn Thi (Đã lọc trùng lặp):
+              <i data-lucide="layers" class="w-3.5 h-3.5 text-[#1D4ED8]"></i> 1. Chọn Bộ Đề Luyện Âm Cơ Bản (Đã lọc trùng lặp):
             </label>
             <span id="exam-source-badge" class="text-xs font-semibold text-[#1D4ED8] bg-[#EFF6FF] px-2.5 py-0.5 rounded-md border border-[#BFDBFE]">
               Đề 01 &amp; Đề 05 (đã lọc trùng)
@@ -233,9 +233,9 @@ HTML_CONTENT = r"""<!DOCTYPE html>
               <i data-lucide="gauge" class="w-3.5 h-3.5 text-[#1D4ED8]"></i> 3. Tốc độ đọc mẫu:
             </label>
             <div class="inline-flex rounded-xl border border-[#CBD5E1] bg-[#F1F5F9] p-1 gap-1">
+              <button onclick="setGlobalSpeed(0.5)" id="exam-btn-speed-0.5" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#475569] hover:text-[#101D35] hover:bg-white transition-all">🐌 0.5x</button>
               <button onclick="setGlobalSpeed(0.75)" id="exam-btn-speed-0.75" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#475569] hover:text-[#101D35] hover:bg-white transition-all">🐢 0.75x</button>
               <button onclick="setGlobalSpeed(1.0)" id="exam-btn-speed-1.0" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1D4ED8] text-white shadow-xs transition-all">🎯 1.0x</button>
-              <button onclick="setGlobalSpeed(1.25)" id="exam-btn-speed-1.25" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#475569] hover:text-[#101D35] hover:bg-white transition-all">⚡ 1.25x</button>
             </div>
           </div>
           <button onclick="mergeExamPart3()" id="btn-merge-exam-p3" class="hidden px-4 py-2 rounded-xl bg-gradient-to-r from-[#101D35] to-[#1D4ED8] text-white text-xs font-bold shadow-sm hover:shadow-md flex items-center gap-2 transition-all">
@@ -348,14 +348,14 @@ HTML_CONTENT = r"""<!DOCTYPE html>
             <i data-lucide="gauge" class="w-3.5 h-3.5 text-[#1D4ED8]"></i> 3. Tốc độ đọc mẫu:
           </label>
           <div class="inline-flex rounded-xl border border-[#CBD5E1] bg-[#F1F5F9] p-1 gap-1">
+            <button onclick="setGlobalSpeed(0.5)" id="btn-speed-0.5" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#475569] hover:text-[#101D35] hover:bg-white transition-all flex items-center gap-1.5">
+              <span>🐌 0.5x</span> <span class="hidden sm:inline">(Rất chậm - Nghe rõ âm)</span>
+            </button>
             <button onclick="setGlobalSpeed(0.75)" id="btn-speed-0.75" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#475569] hover:text-[#101D35] hover:bg-white transition-all flex items-center gap-1.5">
               <span>🐢 0.75x</span> <span class="hidden sm:inline">(Chậm - Dễ nhại)</span>
             </button>
             <button onclick="setGlobalSpeed(1.0)" id="btn-speed-1.0" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1D4ED8] text-white shadow-xs transition-all flex items-center gap-1.5">
               <span>🎯 1.0x</span> <span class="hidden sm:inline">(Chuẩn đàm thoại)</span>
-            </button>
-            <button onclick="setGlobalSpeed(1.25)" id="btn-speed-1.25" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#475569] hover:text-[#101D35] hover:bg-white transition-all flex items-center gap-1.5">
-              <span>⚡ 1.25x</span> <span class="hidden sm:inline">(Nhanh - Tăng phản xạ)</span>
             </button>
           </div>
         </div>
@@ -601,10 +601,10 @@ HTML_CONTENT = r"""<!DOCTYPE html>
       renderSentences();
     }
 
-    // Set Global Speed (0.75, 1.0, 1.25)
+    // Set Global Speed (0.5, 0.75, 1.0)
     function setGlobalSpeed(speed) {
       currentPlaybackSpeed = speed;
-      [0.75, 1.0, 1.25].forEach(s => {
+      [0.5, 0.75, 1.0].forEach(s => {
         ['btn-speed-', 'exam-btn-speed-'].forEach(prefix => {
           const btn = document.getElementById(`${prefix}${s}`);
           if (btn) {
@@ -839,24 +839,24 @@ HTML_CONTENT = r"""<!DOCTYPE html>
                   <span>Nghe Mẫu (<span id="speed-tag-${idx}">${currentPlaybackSpeed}x</span>)</span>
                 </button>
                 <div class="inline-flex rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-0.5 text-[11px] font-bold">
+                  <button onclick="playNativeSample(${idx}, 0.5, this)" title="Nghe câu này ở tốc độ rất chậm 0.5x" class="px-2 py-0.5 rounded text-[#475569] hover:text-[#1D4ED8] hover:bg-white transition-all">0.5x</button>
                   <button onclick="playNativeSample(${idx}, 0.75, this)" title="Nghe câu này ở tốc độ chậm 0.75x" class="px-2 py-0.5 rounded text-[#475569] hover:text-[#1D4ED8] hover:bg-white transition-all">0.75x</button>
                   <button onclick="playNativeSample(${idx}, 1.0, this)" title="Nghe câu này ở tốc độ chuẩn 1.0x" class="px-2 py-0.5 rounded text-[#475569] hover:text-[#1D4ED8] hover:bg-white transition-all">1.0x</button>
-                  <button onclick="playNativeSample(${idx}, 1.25, this)" title="Nghe câu này ở tốc độ nhanh 1.25x" class="px-2 py-0.5 rounded text-[#475569] hover:text-[#1D4ED8] hover:bg-white transition-all">1.25x</button>
                 </div>
               </div>
             </div>
 
-            <!-- Nội Dung Lời Thoại, Ngữ Điệu Tiếng Việt & Phiên Âm IPA -->
+            <!-- Nội Dung Lời Thoại, Phiên Âm IPA & Ngữ Điệu Tiếng Việt -->
             <div class="space-y-1.5">
               <div class="text-base sm:text-lg font-bold text-[#172033] tracking-tight leading-relaxed">
                 ${escapeHtml(s.text)}
               </div>
+              ${s.ipa ? `<div class="text-xs sm:text-sm text-[#1D4ED8] font-mono tracking-wider font-semibold">${escapeHtml(s.ipa)}</div>` : ''}
               ${s.vi_guide ? `
                 <div class="px-3 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-xs sm:text-sm text-[#92400E] font-semibold leading-relaxed">
                   <span class="font-bold text-[#B45309]">🗣️ Đọc theo ngữ điệu:</span> ${escapeHtml(s.vi_guide)}
                 </div>
               ` : ''}
-              ${s.ipa ? `<div class="text-xs text-[#1D4ED8] font-mono tracking-wider font-semibold">${escapeHtml(s.ipa)}</div>` : ''}
               ${s.vi ? `<div class="text-xs text-[#667085] italic">${escapeHtml(s.vi)}</div>` : ''}
             </div>
 
@@ -2094,6 +2094,7 @@ HTML_CONTENT = r"""<!DOCTYPE html>
                 ${escapeHtml(item.speaker)}
               </div>
               <div class="text-base sm:text-lg font-bold text-[#172033] leading-relaxed">${escapeHtml(item.text)}</div>
+              ${item.ipa ? `<div class="text-xs sm:text-sm text-[#1D4ED8] font-mono tracking-wider font-semibold">${escapeHtml(item.ipa)}</div>` : ''}
               ${item.vi_guide ? `
                 <div class="px-3 py-1.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-xs sm:text-sm text-[#92400E] font-semibold">
                   <span class="font-bold text-[#B45309]">🗣️ Ngữ điệu:</span> ${escapeHtml(item.vi_guide)}
@@ -2121,9 +2122,9 @@ HTML_CONTENT = r"""<!DOCTYPE html>
                   <span>Nghe Mẫu (<span id="exam-speed-tag-${idx}">${currentPlaybackSpeed}x</span>)</span>
                 </button>
                 <div class="inline-flex rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-0.5 text-[11px] font-bold">
+                  <button onclick="playExamSample(${idx}, 0.5, this)" class="px-2 py-0.5 rounded text-[#475569] hover:text-[#1D4ED8] hover:bg-white">0.5x</button>
                   <button onclick="playExamSample(${idx}, 0.75, this)" class="px-2 py-0.5 rounded text-[#475569] hover:text-[#1D4ED8] hover:bg-white">0.75x</button>
                   <button onclick="playExamSample(${idx}, 1.0, this)" class="px-2 py-0.5 rounded text-[#475569] hover:text-[#1D4ED8] hover:bg-white">1.0x</button>
-                  <button onclick="playExamSample(${idx}, 1.25, this)" class="px-2 py-0.5 rounded text-[#475569] hover:text-[#1D4ED8] hover:bg-white">1.25x</button>
                 </div>
               </div>
             </div>
