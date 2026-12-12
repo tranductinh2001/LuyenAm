@@ -206,10 +206,16 @@ def local_phonetic_evaluate(target_text, spoken_text, audio_num=1):
 
     overall_score = int(round(total_score_sum / max(1.0, total_weight)))
 
-    # Advice generation
-    if overall_score >= 88:
+    if not spoken_tokens:
+        overall_score = 0
+        grade = "Chưa nhận diện được giọng"
+        general_advice = "Trình duyệt chưa thu được lời nói (STT trống). Hãy kiểm tra micro, dùng Chrome/Edge và nói to rõ 1–2 giây trước khi bấm Dừng."
+        for w in words_analysis:
+            w["status"] = "warning"
+            w["feedback"] = "Chưa nghe thấy từ này (STT trống)."
+    elif overall_score >= 88:
         grade = "Xuất Sắc (A+)"
-        general_advice = "Ngữ điệu và phát âm các cặp âm tối thiểu rất tốt! Bạn đã sẵn sàng ghép bài nộp."
+        general_advice = "Ngữ điệu và phát âm các cặp âm tối thiểu rất tốt!"
     elif overall_score >= 78:
         grade = "Rất Tốt (A)"
         general_advice = "Phát âm rõ ràng, nhịp điệu tự nhiên. Chú ý kéo dài hoặc ngắt ngắn một số nguyên âm trọng tâm."
@@ -218,7 +224,7 @@ def local_phonetic_evaluate(target_text, spoken_text, audio_num=1):
         general_advice = "Cần mở khẩu hình rộng hơn và chú ý phân biệt các từ trong cặp âm tối thiểu."
     else:
         grade = "Cần Cải Thiện (C)"
-        general_advice = "Hãy bấm nút 'Nghe Mẫu AI Phát Âm' để nghe kỹ lại trước khi bấm thu âm lại nhé."
+        general_advice = "Hãy bấm nút 'Nghe Mẫu' (0.75x) để nghe kỹ lại trước khi bấm thu âm lại nhé."
 
     return {
         "success": True,
@@ -228,7 +234,7 @@ def local_phonetic_evaluate(target_text, spoken_text, audio_num=1):
         "focusPair": rule_book.get("focus", ""),
         "wordsAnalysis": words_analysis,
         "generalAdvice": general_advice,
-        "spokenTranscript": spoken_text if spoken_text else "(Nhận diện từ âm thanh)",
+        "spokenTranscript": spoken_text if spoken_text else "",
         "beeknoeeStatus": "Hệ thống tự động sử dụng Local Phonetic Engine (Khi tài khoản Beeknoee có số dư sẽ tự động kích hoạt thêm Whisper Cloud STT)."
     }
 
