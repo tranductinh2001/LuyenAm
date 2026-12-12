@@ -22,6 +22,7 @@ import evaluator
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 AUDIO_DIR = os.path.join(BASE_DIR, "BAI_NOP_HOAN_CHINH")
 SCRIPTS_FILE = os.path.join(BASE_DIR, "audio_scripts_data.json")
+EXAM_FILE = os.path.join(BASE_DIR, "exam_data.json")
 os.makedirs(AUDIO_DIR, exist_ok=True)
 PORT = 5180
 
@@ -219,6 +220,18 @@ class VoiceStudioHandler(SimpleHTTPRequestHandler):
             self.end_headers()
             if os.path.exists(SCRIPTS_FILE):
                 with open(SCRIPTS_FILE, "rb") as f:
+                    self.wfile.write(f.read())
+            else:
+                self.wfile.write(b"{}")
+            return
+
+        if path == "/api/exam-data":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            if os.path.exists(EXAM_FILE):
+                with open(EXAM_FILE, "rb") as f:
                     self.wfile.write(f.read())
             else:
                 self.wfile.write(b"{}")

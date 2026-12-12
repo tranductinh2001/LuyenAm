@@ -2,7 +2,7 @@
   "version": 2,
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/api/scripts", "destination": "/audio_scripts_data.json" }
+    { "source": "/api/scripts", "destination": "/audio_scripts_data.json" },
+    { "source": "/api/exam-data", "destination": "/exam_data.json" }
   ]
 }
-

@@ -81,6 +81,40 @@ MINIMAL_PAIRS_RULES = {
     }
 }
 
+def _load_exam_pairs():
+    """Load all minimal pairs and vocabulary IPAs from exam_data.json if present."""
+    pairs = {}
+    vocab_ipa = {}
+    exam_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "exam_data.json")
+    if not os.path.exists(exam_path):
+        return pairs, vocab_ipa
+    try:
+        with open(exam_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        for sdata in data.values():
+            for p in sdata.get("part_1", []):
+                w1, w2 = p["w1"].lower(), p["w2"].lower()
+                ipa1, ipa2 = p.get("ipa1", ""), p.get("ipa2", "")
+                pairs[w1] = {
+                    "counter": w2,
+                    "sound": ipa1,
+                    "advice": f"Phân biệt rõ {w1} ({ipa1}) với {w2} ({ipa2}). Chú ý độ dài nguyên âm và âm đầu/cuối."
+                }
+                pairs[w2] = {
+                    "counter": w1,
+                    "sound": ipa2,
+                    "advice": f"Phân biệt rõ {w2} ({ipa2}) với {w1} ({ipa1}). Chú ý độ dài nguyên âm và âm đầu/cuối."
+                }
+            for v in sdata.get("part_2", []):
+                vocab_ipa[v["word"].lower()] = v.get("ipa", "")
+    except Exception:
+        pass
+    return pairs, vocab_ipa
+
+
+EXAM_PAIRS_DICT, EXAM_VOCAB_IPA = _load_exam_pairs()
+
+
 def clean_word(w):
     return re.sub(r"[^a-zA-Z0-9']", "", w).lower()
 
@@ -91,8 +125,8 @@ def local_phonetic_evaluate(target_text, spoken_text, audio_num=1):
     target_tokens = [w for w in target_text.split() if clean_word(w)]
     spoken_tokens = [clean_word(w) for w in spoken_text.split() if clean_word(w)]
 
-    rule_book = MINIMAL_PAIRS_RULES.get(int(audio_num), MINIMAL_PAIRS_RULES[1])
-    pairs_dict = rule_book.get("pairs", {})
+    rule_book = MINIMAL_PAIRS_RULES.get(int(audio_num) if str(audio_num).isdigit() else 1, MINIMAL_PAIRS_RULES[1])
+    pairs_dict = {**EXAM_PAIRS_DICT, **rule_book.get("pairs", {})}
 
     words_analysis = []
     total_score_sum = 0
@@ -104,6 +138,7 @@ def local_phonetic_evaluate(target_text, spoken_text, audio_num=1):
         tw = clean_word(orig_word)
         is_pair = tw in pairs_dict
         pair_info = pairs_dict.get(tw, {})
+        word_ipa = pair_info.get("sound") or EXAM_VOCAB_IPA.get(tw, "")
         weight = 2.0 if is_pair else 1.0
 
         # Exact match
@@ -114,7 +149,7 @@ def local_phonetic_evaluate(target_text, spoken_text, audio_num=1):
                 "clean": tw,
                 "status": "good",
                 "score": 95,
-                "ipa": pair_info.get("sound", ""),
+                "ipa": word_ipa,
                 "feedback": "Phát âm chuẩn xác!"
             })
             total_score_sum += 95 * weight
@@ -131,7 +166,7 @@ def local_phonetic_evaluate(target_text, spoken_text, audio_num=1):
                 "clean": tw,
                 "status": "warning",
                 "score": 55,
-                "ipa": pair_info.get("sound", ""),
+                "ipa": word_ipa,
                 "feedback": f"Đọc nhầm sang từ '{counter}'. {advice}"
             })
             total_score_sum += 55 * weight
@@ -150,7 +185,7 @@ def local_phonetic_evaluate(target_text, spoken_text, audio_num=1):
                 "clean": tw,
                 "status": "good" if score_est >= 85 else "warning",
                 "score": score_est,
-                "ipa": pair_info.get("sound", ""),
+                "ipa": word_ipa,
                 "feedback": f"Nghe gần đúng ('{found_spoken}'). Cần phát âm rõ âm đuôi."
             })
             total_score_sum += score_est * weight

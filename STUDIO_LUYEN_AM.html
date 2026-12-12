@@ -138,6 +138,102 @@
   <!-- ============================================== -->
   <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-6">
 
+    <!-- TOP MODE SWITCHER: ÔN THI CUỐI KÌ vs BÀI TẬP AUDIO 1-5 -->
+    <div class="bg-white border border-[#E5EAF1] rounded-2xl p-2 shadow-sm flex flex-col sm:flex-row gap-2">
+      <button onclick="switchAppMode('exam')" id="nav-mode-exam" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-[#101D35] text-white shadow-sm flex items-center justify-center gap-2 transition-all">
+        <i data-lucide="graduation-cap" class="w-4 h-4 text-[#38BDF8]"></i>
+        <span>Ôn Thi Cuối Kì (6 Bộ Đề • 3 Part)</span>
+      </button>
+      <button onclick="switchAppMode('audio')" id="nav-mode-audio" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-[#F8FAFC] text-[#475569] hover:text-[#101D35] hover:bg-[#F1F5F9] flex items-center justify-center gap-2 transition-all">
+        <i data-lucide="headphones" class="w-4 h-4 text-[#1D4ED8]"></i>
+        <span>Bài Tập Audio (Audio 1 – 5)</span>
+      </button>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- WORKSPACE A: ÔN THI CUỐI KÌ (6 BỘ ĐỀ x 3 PART) -->
+    <!-- ============================================== -->
+    <section id="exam-workspace" class="space-y-6">
+      <div class="bg-white border border-[#E5EAF1] rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <!-- Hàng 1: Chọn Bộ Đề 1-6 -->
+        <div>
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5">
+            <label class="text-xs font-bold text-[#172033] uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-3.5 h-3.5 text-[#1D4ED8]"></i> 1. Chọn Bộ Đề Ôn Thi (Đã lọc trùng lặp):
+            </label>
+            <span id="exam-source-badge" class="text-xs font-semibold text-[#1D4ED8] bg-[#EFF6FF] px-2.5 py-0.5 rounded-md border border-[#BFDBFE]">
+              Đề 01 &amp; Đề 05 (đã lọc trùng)
+            </span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" id="exam-sets-list">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Hàng 2: Chọn 3 Part nhỏ -->
+        <div class="pt-4 border-t border-[#E5EAF1] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="text-xs font-bold text-[#172033] uppercase tracking-wider shrink-0 mr-1">2. Chọn Part:</label>
+            <button onclick="selectExamPart(1)" id="tab-exam-part-1" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1D4ED8] text-white shadow-sm transition-all">
+              Part 1: Cặp Âm (Minimal Pairs)
+            </button>
+            <button onclick="selectExamPart(2)" id="tab-exam-part-2" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-[#667085] border border-[#E5EAF1] hover:text-[#172033] transition-all">
+              Part 2: Từ Vựng &amp; Trọng Âm
+            </button>
+            <button onclick="selectExamPart(3)" id="tab-exam-part-3" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-[#667085] border border-[#E5EAF1] hover:text-[#172033] transition-all">
+              Part 3: Hội Thoại
+            </button>
+          </div>
+
+          <!-- Tiến độ & Điểm TB Part -->
+          <div class="flex items-center gap-3 bg-[#F8FAFC] border border-[#E5EAF1] px-3.5 py-2 rounded-xl flex-wrap">
+            <span class="text-xs font-semibold text-[#667085]">Tiến độ:</span>
+            <span id="exam-progress-text" class="text-xs font-bold font-mono text-[#172033]">0 / 10</span>
+            <span class="text-[#CBD5E1]">|</span>
+            <span class="text-xs font-semibold text-[#667085]">Điểm TB:</span>
+            <span id="exam-avg-score" class="text-xs font-extrabold font-mono text-[#16A36A]">--</span>
+          </div>
+        </div>
+
+        <!-- Hàng 3: Tốc độ đọc mẫu -->
+        <div class="pt-4 border-t border-[#E5EAF1] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <label class="text-xs font-bold text-[#172033] uppercase tracking-wider flex items-center gap-1.5 shrink-0">
+              <i data-lucide="gauge" class="w-3.5 h-3.5 text-[#1D4ED8]"></i> 3. Tốc độ đọc mẫu:
+            </label>
+            <div class="inline-flex rounded-xl border border-[#CBD5E1] bg-[#F1F5F9] p-1 gap-1">
+              <button onclick="setGlobalSpeed(0.75)" id="exam-btn-speed-0.75" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#475569] hover:text-[#101D35] hover:bg-white transition-all">🐢 0.75x</button>
+              <button onclick="setGlobalSpeed(1.0)" id="exam-btn-speed-1.0" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1D4ED8] text-white shadow-xs transition-all">🎯 1.0x</button>
+              <button onclick="setGlobalSpeed(1.25)" id="exam-btn-speed-1.25" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#475569] hover:text-[#101D35] hover:bg-white transition-all">⚡ 1.25x</button>
+            </div>
+          </div>
+          <button onclick="mergeExamPart3()" id="btn-merge-exam-p3" class="hidden px-4 py-2 rounded-xl bg-gradient-to-r from-[#101D35] to-[#1D4ED8] text-white text-xs font-bold shadow-sm hover:shadow-md flex items-center gap-2 transition-all">
+            <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
+            <span>Ghép Cả Đoạn Hội Thoại Part 3</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Khung kết quả ghép Part 3 -->
+      <div id="exam-merged-card" class="hidden bg-[#F0FDF4] border-2 border-[#16A36A] rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div class="text-sm font-bold text-[#172033]" id="exam-merged-title">Đã ghép xong Part 3!</div>
+          <a id="exam-merged-dl" href="#" download class="px-4 py-2 rounded-xl bg-[#16A36A] text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải Audio Part 3
+          </a>
+        </div>
+        <audio id="exam-merged-player" controls class="w-full h-10 rounded-lg"></audio>
+      </div>
+
+      <!-- Danh sách thẻ luyện tập Ôn Thi -->
+      <div id="exam-items-container" class="space-y-3.5"></div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- WORKSPACE B: BÀI TẬP AUDIO 1 - 5               -->
+    <!-- ============================================== -->
+    <section id="audio-workspace" class="hidden space-y-6">
+
     <!-- 1. STUDIO CONTROL PANEL (Chọn Bài, Vai Thoại, Tốc Độ & Cắt Ghép AI) -->
     <div class="bg-white border border-[#E5EAF1] rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
       
@@ -324,107 +420,12 @@
       <audio id="merged-audio-player" controls class="w-full h-11 rounded-lg"></audio>
     </div>
 
-    <!-- 2.5. QUY TRÌNH AI VOICE CONVERSION (GOOGLE COLAB GPU MIỄN PHÍ) -->
-    <div class="bg-gradient-to-br from-[#F8FAFC] to-[#EFF6FF] border border-[#BFDBFE] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-bold text-[#101D35] flex items-center gap-2">
-            <i data-lucide="sparkles" class="w-4 h-4 text-[#1D4ED8]"></i>
-            AI Chuyển Giọng Bản Xứ Sang Giọng Thật Của Bạn (Google Colab T4 GPU)
-          </h3>
-          <p class="text-xs text-[#475569] mt-0.5">
-            Thu ít nhất 2–3 câu giọng thật bên dưới → Xuất mẫu giọng → Chạy Colab Seed-VC → Nạp lại vào từng câu và ghép thành 1 file hoàn chỉnh tự nhiên.
-          </p>
-        </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button onclick="exportVoiceSampleForColab()" id="btn-export-sample" class="px-3.5 py-2 rounded-xl bg-white border border-[#CBD5E1] hover:border-[#1D4ED8] text-[#1D4ED8] text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all">
-            <i data-lucide="mic" class="w-3.5 h-3.5"></i>
-            <span>1. Xuất Giọng Mẫu (.WAV)</span>
-          </button>
-          <a href="/Colab_SeedVC_Voice_Conversion.ipynb" download class="px-3.5 py-2 rounded-xl bg-[#101D35] hover:bg-[#1E293B] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all">
-            <i data-lucide="file-code" class="w-3.5 h-3.5"></i>
-            <span>2. Tải Colab Notebook</span>
-          </a>
-          <label class="px-3.5 py-2 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer transition-all">
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-            <span>3. Nạp File Đã Convert</span>
-            <input type="file" multiple accept="audio/*" onchange="bulkImportConvertedAudio(this)" class="hidden">
-          </label>
-        </div>
-      </div>
-    </div>
-
     <!-- 3. DANH SÁCH CÁC CÂU CỦA BÀI (THU ÂM, NGHE MẪU ĐA TỐC ĐỘ, ĐÁNH GIÁ AI KHÔNG CẦN KEY) -->
     <div class="space-y-4" id="sentences-container">
       <!-- Sẽ được render tự động bằng Javascript -->
     </div>
 
-    <!-- 4. KHU VỰC TẢI NHANH 10 FILE BÀI NỘP HOÀN CHỈNH SẴN CÓ -->
-    <div class="bg-white border border-[#E5EAF1] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-      <div class="flex items-center justify-between flex-wrap gap-2">
-        <div>
-          <h3 class="text-sm font-bold text-[#172033] flex items-center gap-2">
-            <i data-lucide="folder-down" class="w-4 h-4 text-[#1D4ED8]"></i>
-            Kho 10 File Bài Nộp Hoàn Chỉnh Mẫu (Audio 1 – 5 Chuẩn Bản Ngữ)
-          </h3>
-          <p class="text-xs text-[#667085] mt-0.5">Tải ngay để tham khảo hoặc nộp trực tiếp nếu cần gấp</p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <!-- Audio 1 -->
-        <div class="p-3.5 rounded-xl border border-[#E5EAF1] bg-[#F8FAFC] space-y-2">
-          <div class="text-xs font-bold text-[#172033]">Audio 1: peel vs pill</div>
-          <a href="/BAI_NOP_HOAN_CHINH/Bai_Nop_Audio_1_Speaker_1.mp3" download class="block text-center py-1.5 px-2 rounded-lg bg-white border border-[#CBD5E1] hover:border-[#1D4ED8] text-[#1D4ED8] text-xs font-bold shadow-xs transition-all">
-            📥 Tải Spk 1 (Nam)
-          </a>
-          <a href="/BAI_NOP_HOAN_CHINH/Bai_Nop_Audio_1_Speaker_2.mp3" download class="block text-center py-1.5 px-2 rounded-lg bg-white border border-[#CBD5E1] hover:border-[#1D4ED8] text-[#1D4ED8] text-xs font-bold shadow-xs transition-all">
-            📥 Tải Spk 2 (Nữ)
-          </a>
-        </div>
-        <!-- Audio 2 -->
-        <div class="p-3.5 rounded-xl border border-[#E5EAF1] bg-[#F8FAFC] space-y-2">
-          <div class="text-xs font-bold text-[#172033]">Audio 2: park vs truck</div>
-          <a href="/BAI_NOP_HOAN_CHINH/Bai_Nop_Audio_2_Speaker_1.mp3" download class="block text-center py-1.5 px-2 rounded-lg bg-white border border-[#CBD5E1] hover:border-[#1D4ED8] text-[#1D4ED8] text-xs font-bold shadow-xs transition-all">
-            📥 Tải Spk 1 (Nam)
-          </a>
-          <a href="/BAI_NOP_HOAN_CHINH/Bai_Nop_Audio_2_Speaker_2.mp3" download class="block text-center py-1.5 px-2 rounded-lg bg-white border border-[#CBD5E1] hover:border-[#1D4ED8] text-[#1D4ED8] text-xs font-bold shadow-xs transition-all">
-            📥 Tải Spk 2 (Nữ)
-          </a>
-        </div>
-        <!-- Audio 3 -->
-        <div class="p-3.5 rounded-xl border border-[#E5EAF1] bg-[#F8FAFC] space-y-2">
-          <div class="text-xs font-bold text-[#172033]">Audio 3: pool vs pull</div>
-          <a href="/BAI_NOP_HOAN_CHINH/Bai_Nop_Audio_3_Speaker_1.mp3" download class="block text-center py-1.5 px-2 rounded-lg bg-white border border-[#CBD5E1] hover:border-[#1D4ED8] text-[#1D4ED8] text-xs font-bold shadow-xs transition-all">
-            📥 Tải Spk 1 (Nam)
-          </a>
-          <a href="/BAI_NOP_HOAN_CHINH/Bai_Nop_Audio_3_Speaker_2.mp3" download class="block text-center py-1.5 px-2 rounded-lg bg-white border border-[#CBD5E1] hover:border-[#1D4ED8] text-[#1D4ED8] text-xs font-bold shadow-xs transition-all">
-            📥 Tải Spk 2 (Nữ)
-          </a>
-        </div>
-        <!-- Audio 4 -->
-        <div class="p-3.5 rounded-xl border border-[#E5EAF1] bg-[#F8FAFC] space-y-2">
-          <div class="text-xs font-bold text-[#172033]">Audio 4: Diphthongs</div>
-          <a href="/BAI_NOP_HOAN_CHINH/Bai_Nop_Audio_4_Speaker_1.mp3" download class="block text-center py-1.5 px-2 rounded-lg bg-white border border-[#CBD5E1] hover:border-[#1D4ED8] text-[#1D4ED8] text-xs font-bold shadow-xs transition-all">
-            📥 Tải Spk 1 (Nam)
-          </a>
-          <a href="/BAI_NOP_HOAN_CHINH/Bai_Nop_Audio_4_Speaker_2.mp3" download class="block text-center py-1.5 px-2 rounded-lg bg-white border border-[#CBD5E1] hover:border-[#1D4ED8] text-[#1D4ED8] text-xs font-bold shadow-xs transition-all">
-            📥 Tải Spk 2 (Nữ)
-          </a>
-        </div>
-        <!-- Audio 5 -->
-        <div class="p-3.5 rounded-xl border border-[#E5EAF1] bg-[#F8FAFC] space-y-2">
-          <div class="text-xs font-bold text-[#172033]">Audio 5: /s/ vs /z/</div>
-          <a href="/BAI_NOP_HOAN_CHINH/Bai_Nop_Audio_5_Speaker_1.mp3" download class="block text-center py-1.5 px-2 rounded-lg bg-white border border-[#CBD5E1] hover:border-[#1D4ED8] text-[#1D4ED8] text-xs font-bold shadow-xs transition-all">
-            📥 Tải Spk 1 (Nam)
-          </a>
-          <a href="/BAI_NOP_HOAN_CHINH/Bai_Nop_Audio_5_Speaker_2.mp3" download class="block text-center py-1.5 px-2 rounded-lg bg-white border border-[#CBD5E1] hover:border-[#1D4ED8] text-[#1D4ED8] text-xs font-bold shadow-xs transition-all">
-            📥 Tải Spk 2 (Nữ)
-          </a>
-        </div>
-      </div>
-    </div>
-
+    </section>
   </main>
 
   <!-- ============================================== -->
@@ -469,7 +470,7 @@
   <!-- SCRIPT LOGIC                                   -->
   <!-- ============================================== -->
   <script>
-    // Embedded full 5-Audio database (50 sentences)
+    // Embedded full 5-Audio database & 6-Set Final Exam database
     const EMBEDDED_SCRIPTS = {
   "1": {
     "audio_num": 1,
@@ -912,8 +913,1193 @@
     ]
   }
 };
+    const EMBEDDED_EXAM = {
+  "1": {
+    "id": 1,
+    "title": "Bộ Đề 01: Karen & Kate (Cặp âm /e/-/ɪ/, /v/-/w/, /s/-/z/)",
+    "source_papers": "Đề 01 & Đề 05 (đã lọc trùng)",
+    "part_1": [
+      {
+        "w1": "dell",
+        "ipa1": "/del/",
+        "w2": "dill",
+        "ipa2": "/dɪl/"
+      },
+      {
+        "w1": "shack",
+        "ipa1": "/ʃæk/",
+        "w2": "shark",
+        "ipa2": "/ʃɑːk/"
+      },
+      {
+        "w1": "dough",
+        "ipa1": "/dəʊ/",
+        "w2": "door",
+        "ipa2": "/dɔː/"
+      },
+      {
+        "w1": "couch",
+        "ipa1": "/kaʊtʃ/",
+        "w2": "coach",
+        "ipa2": "/kəʊtʃ/"
+      },
+      {
+        "w1": "clef",
+        "ipa1": "/klef/",
+        "w2": "cliff",
+        "ipa2": "/klɪf/"
+      },
+      {
+        "w1": "gate",
+        "ipa1": "/ɡeɪt/",
+        "w2": "weight",
+        "ipa2": "/weɪt/"
+      },
+      {
+        "w1": "vine",
+        "ipa1": "/vaɪn/",
+        "w2": "wine",
+        "ipa2": "/waɪn/"
+      },
+      {
+        "w1": "tip",
+        "ipa1": "/tɪp/",
+        "w2": "whip",
+        "ipa2": "/wɪp/"
+      },
+      {
+        "w1": "vest",
+        "ipa1": "/vest/",
+        "w2": "west",
+        "ipa2": "/west/"
+      },
+      {
+        "w1": "bus",
+        "ipa1": "/bʌs/",
+        "w2": "buzz",
+        "ipa2": "/bʌz/"
+      }
+    ],
+    "part_2": [
+      {
+        "word": "attacker",
+        "pos": "n",
+        "ipa": "/əˈtækə/",
+        "vi": "kẻ tấn công"
+      },
+      {
+        "word": "case",
+        "pos": "n",
+        "ipa": "/keɪs/",
+        "vi": "trường hợp"
+      },
+      {
+        "word": "burglar",
+        "pos": "n",
+        "ipa": "/ˈbɜːɡlər/",
+        "vi": "kẻ trộm"
+      },
+      {
+        "word": "minister",
+        "pos": "n",
+        "ipa": "/ˈmɪnɪstə(r)/",
+        "vi": "bộ trưởng"
+      },
+      {
+        "word": "promptly",
+        "pos": "adv",
+        "ipa": "/ˈprɒmptli/",
+        "vi": "mau lẹ, nhanh chóng"
+      },
+      {
+        "word": "adequate",
+        "pos": "adj",
+        "ipa": "/ˈædɪkwət/",
+        "vi": "đủ, đầy đủ"
+      },
+      {
+        "word": "ambitious",
+        "pos": "adj",
+        "ipa": "/æmˈbɪʃəs/",
+        "vi": "tham vọng, có hoài bão"
+      },
+      {
+        "word": "mismatch",
+        "pos": "v",
+        "ipa": "/mɪsˈmætʃ/",
+        "vi": "ghép đôi không xứng"
+      },
+      {
+        "word": "mottled",
+        "pos": "adj",
+        "ipa": "/ˈmɒtld/",
+        "vi": "lốm đốm, có vằn"
+      },
+      {
+        "word": "preposterous",
+        "pos": "adj",
+        "ipa": "/prɪˈpɒstərəs/",
+        "vi": "vô lý, ngược đời"
+      },
+      {
+        "word": "ceremony",
+        "pos": "n",
+        "ipa": "/ˈser.ɪ.mə.ni/",
+        "vi": "nghi lễ, nghi thức"
+      },
+      {
+        "word": "challenge",
+        "pos": "n",
+        "ipa": "/ˈtʃæl.ɪndʒ/",
+        "vi": "thử thách, thách thức"
+      },
+      {
+        "word": "leadership",
+        "pos": "n",
+        "ipa": "/ˈliː.də.ʃɪp/",
+        "vi": "khả năng lãnh đạo"
+      },
+      {
+        "word": "obligation",
+        "pos": "n",
+        "ipa": "/ˌɒb.lɪˈɡeɪ.ʃən/",
+        "vi": "nghĩa vụ, bổn phận"
+      },
+      {
+        "word": "philosopher",
+        "pos": "n",
+        "ipa": "/fɪˈlɒs.ə.fər/",
+        "vi": "nhà triết học, triết gia"
+      }
+    ],
+    "part_3": [
+      {
+        "speaker": "Karen Cook",
+        "text": "Would you like some cream in your coffee, Mrs. Clark?",
+        "vi": "Cô có muốn thêm chút kem vào cà phê không, cô Clark?",
+        "vi_guide": "Uút-du LÁIK xăm KRIIM in do KÓ-fi, MÍ-sịz KLAAK? ↗"
+      },
+      {
+        "speaker": "Kate Clark",
+        "text": "Call me Kate, Karen.",
+        "vi": "Cứ gọi tôi là Kate đi, Karen.",
+        "vi_guide": "KOOL mi KÊIT, KE-rần. ↘"
+      },
+      {
+        "speaker": "Karen Cook",
+        "text": "OK... Cream... Kate?",
+        "vi": "Vâng... Kem nhé, Kate?",
+        "vi_guide": "Ôu-KÊI... KRIIM... KÊIT? ↗"
+      },
+      {
+        "speaker": "Kate Clark",
+        "text": "No thanks, Karen. But I'd like a little milk. Thanks.",
+        "vi": "Không cần đâu, Karen. Nhưng tôi muốn một ít sữa. Cảm ơn.",
+        "vi_guide": "NÂU THANHKS, KE-rần. ↘ | Bớt aid LÁIK ơ lí-tồ MIUK. ↘ | THANHKS. ↘"
+      },
+      {
+        "speaker": "Karen Cook",
+        "text": "Would you like some little cream cakes, Kate?",
+        "vi": "Chị có muốn ăn vài chiếc bánh kem nhỏ không, Kate?",
+        "vi_guide": "Uút-du LÁIK xăm lí-tồ KRIIM KÊIKS, KÊIT? ↗"
+      },
+      {
+        "speaker": "Kate Clark",
+        "text": "Thank you. Did you make them?",
+        "vi": "Cảm ơn chị. Chị tự làm đấy à?",
+        "vi_guide": "THANH-kiu. ↘ | Đít-du MÊIK đờm? ↗"
+      },
+      {
+        "speaker": "Karen Cook",
+        "text": "Yes. Take two. Here's a cake fork, and here's a...",
+        "vi": "Vâng. Lấy hai cái đi. Đây là nĩa ăn bánh, còn đây là...",
+        "vi_guide": "IÉT. ↘ | TÊIK TUU. ↘ | Hiaz-ơ KÊIK FOOK, ən hiaz-ơ... ↘"
+      },
+      {
+        "speaker": "Kate Clark",
+        "text": "Excuse me, Karen. But what's that next to your bookshelf? Is it a clock?",
+        "vi": "Xin lỗi Karen. Cái gì ở cạnh giá sách kia thế? Có phải cái đồng hồ không?",
+        "vi_guide": "Ik-SKIU-z mi, KE-rần. ↘ | Bớt uóts ĐÁT nékst tơ do BÚK-seo? ↘ | Iz-ịt-ơ KLÓK? ↗"
+      }
+    ]
+  },
+  "2": {
+    "id": 2,
+    "title": "Bộ Đề 02: Chọn Món Sandwich (Cặp âm /ɪ/-/iː/, /k/-/g/, /tʃ/-/dʒ/)",
+    "source_papers": "Đề 02 & Đề 06 (đã lọc trùng)",
+    "part_1": [
+      {
+        "w1": "ship",
+        "ipa1": "/ʃɪp/",
+        "w2": "sheep",
+        "ipa2": "/ʃiːp/"
+      },
+      {
+        "w1": "come",
+        "ipa1": "/kʌm/",
+        "w2": "calm",
+        "ipa2": "/kɑːm/"
+      },
+      {
+        "w1": "pull",
+        "ipa1": "/pʊl/",
+        "w2": "pool",
+        "ipa2": "/puːl/"
+      },
+      {
+        "w1": "bad",
+        "ipa1": "/bæd/",
+        "w2": "bed",
+        "ipa2": "/bed/"
+      },
+      {
+        "w1": "so",
+        "ipa1": "/səʊ/",
+        "w2": "saw",
+        "ipa2": "/sɔː/"
+      },
+      {
+        "w1": "coat",
+        "ipa1": "/kəʊt/",
+        "w2": "goat",
+        "ipa2": "/ɡəʊt/"
+      },
+      {
+        "w1": "trunk",
+        "ipa1": "/trʌŋk/",
+        "w2": "drunk",
+        "ipa2": "/drʌŋk/"
+      },
+      {
+        "w1": "ban",
+        "ipa1": "/bæn/",
+        "w2": "van",
+        "ipa2": "/væn/"
+      },
+      {
+        "w1": "first",
+        "ipa1": "/ˈfɜːst/",
+        "w2": "thirst",
+        "ipa2": "/θɜːst/"
+      },
+      {
+        "w1": "cheap",
+        "ipa1": "/tʃiːp/",
+        "w2": "jeep",
+        "ipa2": "/dʒiːp/"
+      }
+    ],
+    "part_2": [
+      {
+        "word": "cough",
+        "pos": "v",
+        "ipa": "/kɒf/",
+        "vi": "ho"
+      },
+      {
+        "word": "trainer",
+        "pos": "n",
+        "ipa": "/ˈtreɪ.nər/",
+        "vi": "người huấn luyện"
+      },
+      {
+        "word": "block",
+        "pos": "n",
+        "ipa": "/blɒk/",
+        "vi": "tòa nhà, khối"
+      },
+      {
+        "word": "contest",
+        "pos": "n",
+        "ipa": "/ˈkɒntest/",
+        "vi": "cuộc thi"
+      },
+      {
+        "word": "district",
+        "pos": "n",
+        "ipa": "/ˈdɪstrɪkt/",
+        "vi": "quận, huyện, khu vực"
+      },
+      {
+        "word": "govern",
+        "pos": "v",
+        "ipa": "/ˈɡʌv.ən/",
+        "vi": "quản lý, cai quản"
+      },
+      {
+        "word": "landscape",
+        "pos": "n",
+        "ipa": "/ˈlændskeɪp/",
+        "vi": "phong cảnh"
+      },
+      {
+        "word": "disturb",
+        "pos": "v",
+        "ipa": "/dɪˈstɜːb/",
+        "vi": "làm phiền"
+      },
+      {
+        "word": "flesh",
+        "pos": "n",
+        "ipa": "/fleʃ/",
+        "vi": "thịt, xác thịt"
+      },
+      {
+        "word": "wealthy",
+        "pos": "adj",
+        "ipa": "/ˈwelθi/",
+        "vi": "giàu có"
+      },
+      {
+        "word": "accommodation",
+        "pos": "n",
+        "ipa": "/əˌkɒməˈdeɪʃən/",
+        "vi": "nhà nghỉ, chỗ ở"
+      },
+      {
+        "word": "achievement",
+        "pos": "n",
+        "ipa": "/əˈtʃiːvmənt/",
+        "vi": "thành tựu, sự đạt được"
+      },
+      {
+        "word": "overall",
+        "pos": "adj",
+        "ipa": "/ˌəʊvərˈɔːl/",
+        "vi": "tổng thể"
+      }
+    ],
+    "part_3": [
+      {
+        "speaker": "Christina",
+        "text": "What would you like to eat, Peter? The cheese sandwiches are the cheapest.",
+        "vi": "Cậu muốn ăn gì, Peter? Bánh mì kẹp phô mai là rẻ nhất đấy.",
+        "vi_guide": "Uót uút-du LÁIK tơ IIT, PI-tơ? ↘ | Đơ CHIIZ XÁN-uých-ịz a đơ CHII-pịst. ↘"
+      },
+      {
+        "speaker": "Peter",
+        "text": "Er... mmm... oh, a cheese sandwich, please, Christina.",
+        "vi": "Ờ... ừm... cho tớ một bánh mì phô mai nhé, Christina.",
+        "vi_guide": "Ơ... ừm... ôu, ơ CHIIZ XÁN-uých, PLIIZ, Krít-STII-nơ. ↘"
+      },
+      {
+        "speaker": "Christina",
+        "text": "Cheese... mmm... Janine? Would you like a beef sandwich or a cheese sandwich?",
+        "vi": "Phô mai... ừm... Janine? Cậu muốn bánh mì thịt bò hay phô mai?",
+        "vi_guide": "CHIIZ... ừm... Giơ-NIIN? ↗ | Uút-du LÁIK ơ BIIF XÁN-uých or ơ CHIIZ XÁN-uých? ↗"
+      },
+      {
+        "speaker": "Janine",
+        "text": "A cheese sandwich, please.",
+        "vi": "Cho tớ một bánh mì phô mai nhé.",
+        "vi_guide": "Ơ CHIIZ XÁN-uých, PLIIZ. ↘"
+      },
+      {
+        "speaker": "Peter",
+        "text": "What about you, Christina? Would you like cheese or beef?",
+        "vi": "Còn cậu thì sao, Christina? Cậu chọn phô mai hay thịt bò?",
+        "vi_guide": "Uót-ơ-BAO IU, Krít-STII-nơ? ↘ | Uút-du LÁIK CHIIZ or BIIF? ↗"
+      },
+      {
+        "speaker": "Waitress",
+        "text": "Are you all ready to order? What would you like to eat?",
+        "vi": "Quý khách đã sẵn sàng gọi món chưa ạ? Quý khách dùng gì ạ?",
+        "vi_guide": "A iu OOL RÉ-đi tơ OO-đơ? ↗ | Uót uút-du LÁIK tơ IIT? ↘"
+      }
+    ]
+  },
+  "3": {
+    "id": 3,
+    "title": "Bộ Đề 03: Gọi Món & Trà (Cặp âm /n/-/m/, /p/-/f/, /e/-/ɜː/)",
+    "source_papers": "Đề 03 & Đề 08 (đã lọc trùng)",
+    "part_1": [
+      {
+        "w1": "name",
+        "ipa1": "/neɪm/",
+        "w2": "mane",
+        "ipa2": "/meɪn/"
+      },
+      {
+        "w1": "boss",
+        "ipa1": "/bɒs/",
+        "w2": "loss",
+        "ipa2": "/lɒs/"
+      },
+      {
+        "w1": "pork",
+        "ipa1": "/pɔːk/",
+        "w2": "fork",
+        "ipa2": "/fɔːk/"
+      },
+      {
+        "w1": "train",
+        "ipa1": "/treɪn/",
+        "w2": "drain",
+        "ipa2": "/dreɪn/"
+      },
+      {
+        "w1": "jeer",
+        "ipa1": "/dʒɪər/",
+        "w2": "year",
+        "ipa2": "/jɪər/"
+      },
+      {
+        "w1": "all",
+        "ipa1": "/ɔːl/",
+        "w2": "oil",
+        "ipa2": "/ɔɪl/"
+      },
+      {
+        "w1": "car",
+        "ipa1": "/kɑːr/",
+        "w2": "cow",
+        "ipa2": "/kaʊ/"
+      },
+      {
+        "w1": "sell",
+        "ipa1": "/sel/",
+        "w2": "sale",
+        "ipa2": "/seɪl/"
+      },
+      {
+        "w1": "ten",
+        "ipa1": "/ten/",
+        "w2": "turn",
+        "ipa2": "/tɜːn/"
+      },
+      {
+        "w1": "grin",
+        "ipa1": "/ɡrɪn/",
+        "w2": "green",
+        "ipa2": "/ɡriːn/"
+      },
+      {
+        "w1": "get",
+        "ipa1": "/ɡet/",
+        "w2": "gate",
+        "ipa2": "/ɡeɪt/"
+      }
+    ],
+    "part_2": [
+      {
+        "word": "admission",
+        "pos": "n",
+        "ipa": "/ədˈmɪʃ.ən/",
+        "vi": "sự nhập học"
+      },
+      {
+        "word": "curriculum",
+        "pos": "n",
+        "ipa": "/kəˈrɪk.jə.ləm/",
+        "vi": "chương trình học"
+      },
+      {
+        "word": "exhibition",
+        "pos": "n",
+        "ipa": "/ˌek.sɪˈbɪʃ.ən/",
+        "vi": "buổi triển lãm"
+      },
+      {
+        "word": "patient",
+        "pos": "n",
+        "ipa": "/ˈpeɪʃnt/",
+        "vi": "bệnh nhân, người bệnh"
+      },
+      {
+        "word": "outline",
+        "pos": "n",
+        "ipa": "/ˈaʊtlaɪn/",
+        "vi": "tóm tắt, dàn ý"
+      },
+      {
+        "word": "recover",
+        "pos": "v",
+        "ipa": "/rɪˈkʌvə(r)/",
+        "vi": "hồi phục"
+      },
+      {
+        "word": "outcome",
+        "pos": "n",
+        "ipa": "/ˈaʊtkʌm/",
+        "vi": "kết quả"
+      },
+      {
+        "word": "physically",
+        "pos": "adv",
+        "ipa": "/ˈfɪzɪkli/",
+        "vi": "về mặt thể chất"
+      },
+      {
+        "word": "aspiration",
+        "pos": "n",
+        "ipa": "/ˌæspəˈreɪʃn/",
+        "vi": "nguyện vọng, khát khao"
+      },
+      {
+        "word": "cousin",
+        "pos": "n",
+        "ipa": "/ˈkʌzn/",
+        "vi": "anh em họ"
+      },
+      {
+        "word": "retire",
+        "pos": "v",
+        "ipa": "/rɪˈtaɪə(r)/",
+        "vi": "nghỉ hưu"
+      },
+      {
+        "word": "qualification",
+        "pos": "n",
+        "ipa": "/ˌkwɒlɪfɪˈkeɪʃn/",
+        "vi": "bằng cấp"
+      },
+      {
+        "word": "earthquake",
+        "pos": "n",
+        "ipa": "/ˈɜːθkweɪk/",
+        "vi": "động đất"
+      },
+      {
+        "word": "helicopter",
+        "pos": "n",
+        "ipa": "/ˈhelɪkɒptə(r)/",
+        "vi": "máy bay trực thăng"
+      },
+      {
+        "word": "aluminium",
+        "pos": "n",
+        "ipa": "/ˌæləˈmɪnɪəm/",
+        "vi": "kim loại nhôm"
+      }
+    ],
+    "part_3": [
+      {
+        "speaker": "Christina",
+        "text": "Er, we'll have one beef sandwich, two cheese sandwiches and, mmm, tea for me.",
+        "vi": "Ờ, chúng tôi lấy một bánh mì thịt bò, hai bánh mì phô mai và... ừm, trà cho tôi nhé.",
+        "vi_guide": "Ơ, uiu hơv UĂN BIIF XÁN-uých, ↗ TUU CHIIZ XÁN-uých-ịz ən, ừm, TII pho MII. ↘"
+      },
+      {
+        "speaker": "Janine",
+        "text": "Tea for me too, please.",
+        "vi": "Cho tôi một trà nữa nhé.",
+        "vi_guide": "TII pho MII TUU, PLIIZ. ↘"
+      },
+      {
+        "speaker": "Peter",
+        "text": "Yes, make that three teas, please.",
+        "vi": "Vâng, cho thành ba ly trà luôn ạ.",
+        "vi_guide": "IÉT, mêik đát RII TIIZ, PLIIZ. ↘"
+      },
+      {
+        "speaker": "Waitress",
+        "text": "One beef sandwich, two cheese sandwiches and three teas.",
+        "vi": "Một bánh mì thịt bò, hai bánh mì phô mai và ba trà ạ.",
+        "vi_guide": "UĂN BIIF XÁN-uých, ↗ TUU CHIIZ XÁN-uých-ịz ən RII TIIZ. ↘"
+      }
+    ]
+  },
+  "4": {
+    "id": 4,
+    "title": "Bộ Đề 04: Liên Hoan Phim (Cặp âm /f/-/θ/, /l/-/r/, /p/-/b/)",
+    "source_papers": "Đề 04 & Đề 05-Part 3 (đã lọc trùng)",
+    "part_1": [
+      {
+        "w1": "skim",
+        "ipa1": "/skɪm/",
+        "w2": "scheme",
+        "ipa2": "/skiːm/"
+      },
+      {
+        "w1": "put",
+        "ipa1": "/pʊt/",
+        "w2": "pot",
+        "ipa2": "/pɒt/"
+      },
+      {
+        "w1": "dose",
+        "ipa1": "/dəʊs/",
+        "w2": "dowse",
+        "ipa2": "/daʊz/"
+      },
+      {
+        "w1": "well",
+        "ipa1": "/wel/",
+        "w2": "whale",
+        "ipa2": "/weɪl/"
+      },
+      {
+        "w1": "tramp",
+        "ipa1": "/træmp/",
+        "w2": "trump",
+        "ipa2": "/trʌmp/"
+      },
+      {
+        "w1": "hope",
+        "ipa1": "/həʊp/",
+        "w2": "rope",
+        "ipa2": "/rəʊp/"
+      },
+      {
+        "w1": "fin",
+        "ipa1": "/fɪn/",
+        "w2": "thin",
+        "ipa2": "/θɪn/"
+      },
+      {
+        "w1": "jack",
+        "ipa1": "/dʒæk/",
+        "w2": "yack",
+        "ipa2": "/jæk/"
+      },
+      {
+        "w1": "led",
+        "ipa1": "/led/",
+        "w2": "red",
+        "ipa2": "/red/"
+      },
+      {
+        "w1": "poppy",
+        "ipa1": "/ˈpɒpi/",
+        "w2": "bobby",
+        "ipa2": "/ˈbɒbi/"
+      }
+    ],
+    "part_2": [
+      {
+        "word": "cabbage",
+        "pos": "n",
+        "ipa": "/ˈkæb.ɪdʒ/",
+        "vi": "bắp cải"
+      },
+      {
+        "word": "tasty",
+        "pos": "adj",
+        "ipa": "/ˈteɪ.sti/",
+        "vi": "ngon"
+      },
+      {
+        "word": "examiner",
+        "pos": "n",
+        "ipa": "/ɪɡˈzæm.ɪ.nər/",
+        "vi": "người chấm thi"
+      },
+      {
+        "word": "found",
+        "pos": "v",
+        "ipa": "/faʊnd/",
+        "vi": "sáng lập"
+      },
+      {
+        "word": "mass",
+        "pos": "n",
+        "ipa": "/mæs/",
+        "vi": "khối lượng"
+      },
+      {
+        "word": "numerous",
+        "pos": "adj",
+        "ipa": "/ˈnjuːmərəs/",
+        "vi": "nhiều"
+      },
+      {
+        "word": "relevant",
+        "pos": "adj",
+        "ipa": "/ˈreləvənt/",
+        "vi": "liên quan"
+      },
+      {
+        "word": "adjustment",
+        "pos": "n",
+        "ipa": "/əˈdʒʌstmənt/",
+        "vi": "sự điều chỉnh"
+      },
+      {
+        "word": "destination",
+        "pos": "n",
+        "ipa": "/ˌdes.tɪˈneɪ.ʃən/",
+        "vi": "điểm đến"
+      },
+      {
+        "word": "abuse",
+        "pos": "v",
+        "ipa": "/əˈbjuːz/",
+        "vi": "lạm dụng"
+      }
+    ],
+    "part_3": [
+      {
+        "speaker": "Bill",
+        "text": "Good evening, Mrs Lee.",
+        "vi": "Chào buổi tối, cô Lee.",
+        "vi_guide": "Gút IIV-ninh, MÍ-sịz LII. ↘"
+      },
+      {
+        "speaker": "Gina",
+        "text": "Is Kim in?",
+        "vi": "Kim có ở nhà không ạ?",
+        "vi_guide": "Iz KIM IN? ↗"
+      },
+      {
+        "speaker": "Bill",
+        "text": "Is he coming to the cinema, Mrs Lee? It's the Children's Film Festival.",
+        "vi": "Cậu ấy có đi xem phim không cô Lee? Hôm nay là Liên hoan phim Thiếu nhi đấy ạ.",
+        "vi_guide": "Iz hi KĂ-minh tơ đơ XÍ-nơ-mơ, MÍ-sịz LII? ↗ | Íts đơ CHIU-đrầnz FIUM FÉ-stì-vồ. ↘"
+      },
+      {
+        "speaker": "Mrs Lee",
+        "text": "Kim's ill.",
+        "vi": "Kim bị ốm rồi.",
+        "vi_guide": "KIMZ IU. ↘"
+      },
+      {
+        "speaker": "Bill",
+        "text": "Here he is!",
+        "vi": "Cậu ấy đây rồi!",
+        "vi_guide": "HIA hi IZ! ↘"
+      },
+      {
+        "speaker": "Gina",
+        "text": "Hi, Kim!",
+        "vi": "Chào Kim!",
+        "vi_guide": "HAI, KIM! ↘"
+      },
+      {
+        "speaker": "Kim",
+        "text": "Hi, Gina! Hi, Bill!",
+        "vi": "Chào Gina! Chào Bill!",
+        "vi_guide": "HAI, GI-nơ! ↘ | HAI, BIU! ↘"
+      },
+      {
+        "speaker": "Mrs Lee",
+        "text": "Listen, Kim.",
+        "vi": "Nghe mẹ nói này, Kim.",
+        "vi_guide": "LÍ-sần, KIM. ↘"
+      }
+    ]
+  },
+  "5": {
+    "id": 5,
+    "title": "Bộ Đề 05: Kỳ Nghỉ Nam Mỹ (Cặp âm /ɪ/-/iː/, /s/-/ʃ/, /θ/-/z/)",
+    "source_papers": "Đề 09 & Đề 07 (đã lọc trùng)",
+    "part_1": [
+      {
+        "w1": "slit",
+        "ipa1": "/slɪt/",
+        "w2": "sleet",
+        "ipa2": "/sliːt/"
+      },
+      {
+        "w1": "bay",
+        "ipa1": "/beɪ/",
+        "w2": "buy",
+        "ipa2": "/baɪ/"
+      },
+      {
+        "w1": "fast",
+        "ipa1": "/fɑːst/",
+        "w2": "first",
+        "ipa2": "/fɜːst/"
+      },
+      {
+        "w1": "tech",
+        "ipa1": "/tek/",
+        "w2": "take",
+        "ipa2": "/teɪk/"
+      },
+      {
+        "w1": "near",
+        "ipa1": "/nɪə/",
+        "w2": "year",
+        "ipa2": "/jɪə/"
+      },
+      {
+        "w1": "save",
+        "ipa1": "/seɪv/",
+        "w2": "shave",
+        "ipa2": "/ʃeɪv/"
+      },
+      {
+        "w1": "teeth",
+        "ipa1": "/tiːθ/",
+        "w2": "tease",
+        "ipa2": "/tiːz/"
+      },
+      {
+        "w1": "hatch",
+        "ipa1": "/hætʃ/",
+        "w2": "hat",
+        "ipa2": "/hæt/"
+      },
+      {
+        "w1": "book",
+        "ipa1": "/bʊk/",
+        "w2": "look",
+        "ipa2": "/lʊk/"
+      },
+      {
+        "w1": "send",
+        "ipa1": "/send/",
+        "w2": "sand",
+        "ipa2": "/sænd/"
+      },
+      {
+        "w1": "choke",
+        "ipa1": "/tʃəʊk/",
+        "w2": "chalk",
+        "ipa2": "/tʃɔːk/"
+      },
+      {
+        "w1": "drew",
+        "ipa1": "/druː/",
+        "w2": "draw",
+        "ipa2": "/drɔː/"
+      },
+      {
+        "w1": "warm",
+        "ipa1": "/wɔːm/",
+        "w2": "worm",
+        "ipa2": "/wɜːm/"
+      },
+      {
+        "w1": "deaf",
+        "ipa1": "/def/",
+        "w2": "death",
+        "ipa2": "/deθ/"
+      },
+      {
+        "w1": "stage",
+        "ipa1": "/steɪdʒ/",
+        "w2": "stays",
+        "ipa2": "/steɪz/"
+      },
+      {
+        "w1": "collect",
+        "ipa1": "/kəˈlekt/",
+        "w2": "correct",
+        "ipa2": "/kəˈrekt/"
+      }
+    ],
+    "part_2": [
+      {
+        "word": "festival",
+        "pos": "n",
+        "ipa": "/ˈfestɪvl/",
+        "vi": "lễ hội"
+      },
+      {
+        "word": "unfriendly",
+        "pos": "adj",
+        "ipa": "/ʌnˈfrendli/",
+        "vi": "không thân thiện"
+      },
+      {
+        "word": "anniversary",
+        "pos": "n",
+        "ipa": "/ˌænɪˈvɜːsəri/",
+        "vi": "ngày kỷ niệm"
+      },
+      {
+        "word": "editor",
+        "pos": "n",
+        "ipa": "/ˈedɪtə(r)/",
+        "vi": "người biên tập"
+      },
+      {
+        "word": "nightmare",
+        "pos": "n",
+        "ipa": "/ˈnaɪtmeə(r)/",
+        "vi": "ác mộng"
+      },
+      {
+        "word": "declaration",
+        "pos": "n",
+        "ipa": "/ˌdekləˈreɪʃn/",
+        "vi": "sự tuyên bố"
+      },
+      {
+        "word": "effectiveness",
+        "pos": "n",
+        "ipa": "/ɪˈfektɪvnəs/",
+        "vi": "hiệu quả"
+      },
+      {
+        "word": "thankfully",
+        "pos": "adv",
+        "ipa": "/ˈθæŋkfəli/",
+        "vi": "thật may mắn, biết ơn"
+      },
+      {
+        "word": "assistant",
+        "pos": "n",
+        "ipa": "/əˈsɪstənt/",
+        "vi": "trợ lý, phụ tá"
+      },
+      {
+        "word": "business",
+        "pos": "n",
+        "ipa": "/ˈbɪznəs/",
+        "vi": "việc kinh doanh"
+      },
+      {
+        "word": "career",
+        "pos": "n",
+        "ipa": "/kəˈrɪə(r)/",
+        "vi": "sự nghiệp"
+      },
+      {
+        "word": "voyage",
+        "pos": "n",
+        "ipa": "/ˈvɔɪɪdʒ/",
+        "vi": "hành trình"
+      },
+      {
+        "word": "veteran",
+        "pos": "n",
+        "ipa": "/ˈvetərən/",
+        "vi": "cựu chiến binh"
+      },
+      {
+        "word": "art gallery",
+        "pos": "n",
+        "ipa": "/ˈɑːt ɡæləri/",
+        "vi": "phòng trưng bày nghệ thuật"
+      },
+      {
+        "word": "examination",
+        "pos": "n",
+        "ipa": "/ɪɡˌzæmɪˈneɪʃn/",
+        "vi": "sự khảo sát, kỳ thi"
+      }
+    ],
+    "part_3": [
+      {
+        "speaker": "Eddie",
+        "text": "Help yourself to Mexican food, Adele. It's on the kitchen bench.",
+        "vi": "Tự nhiên dùng đồ ăn Mexico nhé, Adele. Nó ở trên bàn bếp ấy.",
+        "vi_guide": "HÉLP do-XEO tơ MÉK-xì-kần FUUD, ơ-ĐEO. ↘ | Íts on đơ KÍ-chần BENCH. ↘"
+      },
+      {
+        "speaker": "Emily",
+        "text": "And there's French bread on the shelf.",
+        "vi": "Và có bánh mì Pháp trên kệ nữa.",
+        "vi_guide": "An đez FRENCH BRÉT on đơ SEO-f. ↘"
+      },
+      {
+        "speaker": "Ben",
+        "text": "Can I get you a drink, Adele?",
+        "vi": "Tớ lấy cho cậu một ly nước nhé, Adele?",
+        "vi_guide": "Kən-ai GÉT-iu ơ ĐRINK, ơ-ĐEO? ↗"
+      },
+      {
+        "speaker": "Adele",
+        "text": "Yes, thanks, Ben. Some lemonade with a bit of ice in it.",
+        "vi": "Ừ, cảm ơn Ben. Cho tớ nước chanh với một ít đá nhé.",
+        "vi_guide": "IÉT, THANHKS, BEN. ↘ | Xăm LE-mần-nêid uýt-ơ BÍT-ơv AIS in-ịt. ↘"
+      },
+      {
+        "speaker": "Emma",
+        "text": "Have you met my friend Adele yet, Kevin?",
+        "vi": "Cậu đã gặp bạn tớ Adele chưa, Kevin?",
+        "vi_guide": "Hơv-iu MÉT mai FREN ơ-ĐEO iét, KÉ-vìn? ↗"
+      },
+      {
+        "speaker": "Kevin",
+        "text": "Yes, I've just met her. She's very friendly.",
+        "vi": "Rồi, tớ vừa mới gặp. Cô ấy rất thân thiện.",
+        "vi_guide": "IÉT, aiv CHỚT MÉT hơ. ↘ | Siiz VE-ri FREN-li. ↘"
+      },
+      {
+        "speaker": "Ben",
+        "text": "How did you spend your holiday, Adele?",
+        "vi": "Kỳ nghỉ vừa rồi cậu đi đâu thế, Adele?",
+        "vi_guide": "HAO đít-du SPEN do HÓ-lì-đêi, ơ-ĐEO? ↘"
+      },
+      {
+        "speaker": "Adele",
+        "text": "I went to South America with my best friend Kerrie.",
+        "vi": "Tớ đi Nam Mỹ cùng bạn thân Kerrie.",
+        "vi_guide": "Ai UEN tơ XAO-th ơ-ME-rì-kơ uýt mai BÉST FREN KE-ri. ↘"
+      },
+      {
+        "speaker": "Emma",
+        "text": "We're all jealous!",
+        "vi": "Tụi tớ ghen tị quá đi!",
+        "vi_guide": "Uia OOL GE-lợt! ↘"
+      },
+      {
+        "speaker": "Eddie",
+        "text": "Was it expensive?",
+        "vi": "Chuyến đi có đắt đỏ không?",
+        "vi_guide": "Uơz-ịt ik-SPEN-xìv? ↗"
+      },
+      {
+        "speaker": "Adele",
+        "text": "Not very. But I spent everything. I haven't any money left.",
+        "vi": "Không đắt lắm. Nhưng tớ tiêu sạch hết rồi, chẳng còn đồng nào nữa.",
+        "vi_guide": "NÓT VE-ri. ↘ | Bớt ai SPENT É-vri-thinh. ↘ | Ai HÁ-vần E-ni MÁ-ni LÉFT. ↘"
+      }
+    ]
+  },
+  "6": {
+    "id": 6,
+    "title": "Bộ Đề 06: Jasmine & Duncan (Cặp âm /e/-/ɪ/, /æ/-/ʌ/, /k/-/g/)",
+    "source_papers": "Đề 10 (đã lọc trùng)",
+    "part_1": [
+      {
+        "w1": "bless",
+        "ipa1": "/bles/",
+        "w2": "bliss",
+        "ipa2": "/blɪs/"
+      },
+      {
+        "w1": "leep",
+        "ipa1": "/liːp/",
+        "w2": "lip",
+        "ipa2": "/lɪp/"
+      },
+      {
+        "w1": "fan",
+        "ipa1": "/fæn/",
+        "w2": "fun",
+        "ipa2": "/fʌn/"
+      },
+      {
+        "w1": "wok",
+        "ipa1": "/wɒk/",
+        "w2": "walk",
+        "ipa2": "/wɔːk/"
+      },
+      {
+        "w1": "low",
+        "ipa1": "/ləʊ/",
+        "w2": "law",
+        "ipa2": "/lɔː/"
+      },
+      {
+        "w1": "curl",
+        "ipa1": "/kɜːl/",
+        "w2": "girl",
+        "ipa2": "/ɡɜːl/"
+      }
+    ],
+    "part_2": [
+      {
+        "word": "university",
+        "pos": "n",
+        "ipa": "/ˌjuːnəˈvɜːsəti/",
+        "vi": "trường đại học"
+      },
+      {
+        "word": "vegetable",
+        "pos": "n",
+        "ipa": "/ˈvedʒtəbəl/",
+        "vi": "rau củ"
+      },
+      {
+        "word": "yogurt",
+        "pos": "n",
+        "ipa": "/ˈjɒɡət/",
+        "vi": "sữa chua"
+      },
+      {
+        "word": "chairman",
+        "pos": "n",
+        "ipa": "/ˈtʃeəmən/",
+        "vi": "chủ tịch hội đồng"
+      },
+      {
+        "word": "enthusiasm",
+        "pos": "n",
+        "ipa": "/ɪnˈθjuːziæzəm/",
+        "vi": "sự nhiệt tình, thích thú"
+      },
+      {
+        "word": "explosion",
+        "pos": "n",
+        "ipa": "/ɪkˈspləʊʒən/",
+        "vi": "vụ nổ"
+      },
+      {
+        "word": "facility",
+        "pos": "n",
+        "ipa": "/fəˈsɪl.ə.ti/",
+        "vi": "cơ sở vật chất"
+      },
+      {
+        "word": "invaluable",
+        "pos": "adj",
+        "ipa": "/ɪnˈvæljuəbl/",
+        "vi": "vô giá"
+      },
+      {
+        "word": "orientation",
+        "pos": "n",
+        "ipa": "/ˌɔːriənˈteɪʃn/",
+        "vi": "sự định hướng"
+      },
+      {
+        "word": "specialty",
+        "pos": "n",
+        "ipa": "/ˈspeʃəlti/",
+        "vi": "đặc sản, chuyên môn"
+      }
+    ],
+    "part_3": [
+      {
+        "speaker": "Jasmine",
+        "text": "Honey, why are you so sad? Why are you so unhappy? I don't understand.",
+        "vi": "Anh yêu, sao anh buồn thế? Sao anh không vui vậy? Em không hiểu.",
+        "vi_guide": "HĂ-ni, UAI a iu xâu XÁT? ↘ | UAI a iu xâu ăn-HÁ-pi? ↘ | Ai ĐÔN ăn-đơ-STÁN. ↘"
+      },
+      {
+        "speaker": "Duncan",
+        "text": "You don't love me, Jasmine.",
+        "vi": "Em không yêu anh, Jasmine.",
+        "vi_guide": "Iu ĐÔN LẮV mi, GIÁT-mìn. ↘"
+      },
+      {
+        "speaker": "Jasmine",
+        "text": "But Duncan, I love you very much!",
+        "vi": "Nhưng Duncan à, em yêu anh nhiều lắm!",
+        "vi_guide": "Bớt ĐĂN-kần, ai LẮV iu VE-ri MẮCH! ↘"
+      },
+      {
+        "speaker": "Duncan",
+        "text": "That's untrue, Jasmine. You love my cousin.",
+        "vi": "Không đúng đâu, Jasmine. Em thích anh họ của anh.",
+        "vi_guide": "Đáts ăn-TRUU, GIÁT-mìn. ↘ | Iu LẮV mai KÁ-zần. ↘"
+      },
+      {
+        "speaker": "Jasmine",
+        "text": "Justin?",
+        "vi": "Justin hả?",
+        "vi_guide": "GIÁT-stìn? ↗"
+      },
+      {
+        "speaker": "Duncan",
+        "text": "No, his brother.",
+        "vi": "Không, anh trai cậu ấy cơ.",
+        "vi_guide": "NÂU, hiz BRÁ-đơ. ↘"
+      },
+      {
+        "speaker": "Jasmine",
+        "text": "Dudley?",
+        "vi": "Dudley à?",
+        "vi_guide": "ĐẮT-li? ↗"
+      },
+      {
+        "speaker": "Duncan",
+        "text": "No. Stop being funny, Jasmine. Not that one. The other brother, Hunter. You think he's lovely and I'm unattractive.",
+        "vi": "Không. Đừng đùa nữa Jasmine. Không phải người đó. Người anh kia kìa, Hunter. Em thấy anh ta đáng yêu còn anh thì kém hấp dẫn.",
+        "vi_guide": "NÂU. ↘ | STÓP BII-inh FĂ-ni, GIÁT-mìn. ↘ | Đì Á-đơ BRÁ-đơ, HĂN-tơ. ↘ | Iu THINH hiiz LẮV-li ən aim ăn-ơ-TRÁK-tìv. ↘"
+      }
+    ]
+  }
+};
 
     // State Variables
+    let currentAppMode = 'exam'; // 'exam' | 'audio'
     let currentAudio = 1;
     let currentSpeaker = 'all';
     let splitSentencesMode = true;
@@ -921,7 +2107,11 @@
     let currentSampleAudio = null;
     let currentActiveSampleBtn = null;
     let scriptDatabase = EMBEDDED_SCRIPTS;
+    let examDatabase = EMBEDDED_EXAM;
     let recordedChunksMap = {}; // key: `${audio}_${speaker}_${sentenceIdx}` -> { blob, base64, duration, spokenText, evalData }
+    let examChunksMap = {};     // key: `${setId}_p${part}_${idx}` -> { blob, base64, blobUrl, duration, spokenText, evalData }
+    let currentExamSet = 1;
+    let currentExamPart = 1;    // 1: Minimal Pairs, 2: Vocabulary, 3: Dialogue
 
     let activeRecorder = null;
     let activeRecordingIndex = null;
@@ -948,19 +2138,22 @@
     // Initialize App
     async function initApp() {
       safeCreateIcons();
-      // Try to load any updated scripts from server with safe JSON check
       try {
-        const res = await fetch('/api/scripts');
-        const cType = res.headers.get('content-type') || '';
-        if (res.ok && cType.includes('application/json')) {
-          const remote = await res.json();
-          if (remote && Object.keys(remote).length > 0) {
-            scriptDatabase = remote;
-          }
+        const [resS, resE] = await Promise.all([
+          fetch('/api/scripts').catch(() => null),
+          fetch('/api/exam-data').catch(() => null)
+        ]);
+        if (resS && resS.ok && (resS.headers.get('content-type') || '').includes('application/json')) {
+          const remote = await resS.json();
+          if (remote && Object.keys(remote).length > 0) scriptDatabase = remote;
         }
-      } catch (e) {
-        // Use embedded scripts
-      }
+        if (resE && resE.ok && (resE.headers.get('content-type') || '').includes('application/json')) {
+          const remoteE = await resE.json();
+          if (remoteE && Object.keys(remoteE).length > 0) examDatabase = remoteE;
+        }
+      } catch (e) {}
+      renderExamSets();
+      renderExamItems();
       renderSentences();
     }
 
@@ -1005,21 +2198,21 @@
     function setGlobalSpeed(speed) {
       currentPlaybackSpeed = speed;
       [0.75, 1.0, 1.25].forEach(s => {
-        const btn = document.getElementById(`btn-speed-${s}`);
-        if (btn) {
-          if (s === speed) {
-            btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1D4ED8] text-white shadow-xs transition-all flex items-center gap-1.5";
-          } else {
-            btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-[#475569] hover:text-[#101D35] hover:bg-white transition-all flex items-center gap-1.5";
+        ['btn-speed-', 'exam-btn-speed-'].forEach(prefix => {
+          const btn = document.getElementById(`${prefix}${s}`);
+          if (btn) {
+            if (s === speed) {
+              btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1D4ED8] text-white shadow-xs transition-all flex items-center gap-1.5";
+            } else {
+              btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-[#475569] hover:text-[#101D35] hover:bg-white transition-all flex items-center gap-1.5";
+            }
           }
-        }
+        });
       });
 
       // Update speed tags on all cards
-      const sentences = getCurrentSentenceList();
-      sentences.forEach((_, idx) => {
-        const tag = document.getElementById(`speed-tag-${idx}`);
-        if (tag) tag.innerText = `${speed}x`;
+      document.querySelectorAll('[id^="speed-tag-"], [id^="exam-speed-tag-"]').forEach(tag => {
+        tag.innerText = `${speed}x`;
       });
 
       // If audio is currently playing, adjust its playbackRate in real-time
@@ -1276,13 +2469,6 @@
                   <i data-lucide="target" class="w-3.5 h-3.5"></i>
                   <span>Chấm Điểm Phát Âm AI</span>
                 </button>
-
-                <!-- Nút Nạp File Audio Riêng Cho Câu Này (Colab / Ghi âm ngoài) -->
-                <label title="Nạp file âm thanh (.mp3/.wav) từ Colab hoặc máy vào câu này" class="inline-flex px-3 py-2 rounded-xl text-xs font-bold bg-white border border-[#E5EAF1] hover:border-[#1D4ED8] text-[#475569] hover:text-[#1D4ED8] items-center gap-1.5 cursor-pointer transition-all">
-                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                  <span>Nạp file</span>
-                  <input type="file" accept="audio/*" onchange="uploadSentenceAudio(${idx}, this)" class="hidden">
-                </label>
 
               </div>
 
@@ -2071,133 +3257,419 @@
       }, 3500);
     }
 
-    // Upload / replace a single sentence audio from local file or Colab output
-    async function uploadSentenceAudio(idx, inputEl) {
-      const file = inputEl && inputEl.files && inputEl.files[0];
-      if (!file) return;
-      const sentences = getCurrentSentenceList();
-      const s = sentences[idx];
-      if (!s) return;
-      try {
-        const base64 = await blobToBase64(file);
-        const blobUrl = URL.createObjectURL(file);
-        const itemKey = getSentenceKeyFor(currentAudio, s);
-        recordedChunksMap[itemKey] = {
-          blob: file,
-          base64: base64,
-          blobUrl: blobUrl,
-          duration: 0,
-          spokenText: s.text
-        };
-        renderSentences();
-        showToast('success', 'Đã nạp âm thanh', `Đã gắn "${file.name}" vào Câu ${idx + 1}.`);
-      } catch (e) {
-        showToast('error', 'Lỗi nạp file', e.message || 'Không thể đọc file âm thanh.');
-      } finally {
-        inputEl.value = '';
+    // ========================================================
+    // ÔN THI CUỐI KÌ MODULE (6 BỘ ĐỀ x 3 PART)
+    // ========================================================
+    let examActiveRecorder = null;
+    let examActiveIdx = null;
+    let examRecTimer = null;
+    let examRecSeconds = 0;
+    let examStt = null;
+    let examTranscript = "";
+
+    function switchAppMode(mode) {
+      currentAppMode = mode;
+      stopSampleAudio();
+      const examWs = document.getElementById('exam-workspace');
+      const audioWs = document.getElementById('audio-workspace');
+      const navExam = document.getElementById('nav-mode-exam');
+      const navAudio = document.getElementById('nav-mode-audio');
+      if (mode === 'exam') {
+        if (examWs) examWs.classList.remove('hidden');
+        if (audioWs) audioWs.classList.add('hidden');
+        if (navExam) navExam.className = "flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-[#101D35] text-white shadow-sm flex items-center justify-center gap-2 transition-all";
+        if (navAudio) navAudio.className = "flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-[#F8FAFC] text-[#475569] hover:text-[#101D35] hover:bg-[#F1F5F9] flex items-center justify-center gap-2 transition-all";
+      } else {
+        if (examWs) examWs.classList.add('hidden');
+        if (audioWs) audioWs.classList.remove('hidden');
+        if (navAudio) navAudio.className = "flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-[#101D35] text-white shadow-sm flex items-center justify-center gap-2 transition-all";
+        if (navExam) navExam.className = "flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-[#F8FAFC] text-[#475569] hover:text-[#101D35] hover:bg-[#F1F5F9] flex items-center justify-center gap-2 transition-all";
       }
+      safeCreateIcons();
     }
 
-    // Bulk import multiple converted files (e.g. audio_1_spk_1_sent_0.wav) from Colab
-    async function bulkImportConvertedAudio(inputEl) {
-      const files = inputEl && inputEl.files ? Array.from(inputEl.files) : [];
-      if (files.length === 0) return;
+    function renderExamSets() {
+      const container = document.getElementById('exam-sets-list');
+      if (!container) return;
+      let html = '';
+      for (let i = 1; i <= 6; i++) {
+        const s = examDatabase[String(i)] || {};
+        const isActive = i === currentExamSet;
+        const p1c = (s.part_1 || []).length;
+        const p2c = (s.part_2 || []).length;
+        const p3c = (s.part_3 || []).length;
+        html += `
+          <button onclick="selectExamSet(${i})" id="tab-exam-set-${i}" class="py-2.5 px-3 rounded-xl text-xs font-bold ${isActive ? 'bg-[#101D35] text-white shadow-sm' : 'bg-white text-[#667085] border border-[#E5EAF1] hover:text-[#172033] hover:border-[#CBD5E1]'} text-left transition-all">
+            <div class="font-extrabold text-sm">Bộ Đề 0${i}</div>
+            <div class="text-[10px] ${isActive ? 'text-[#93C5FD]' : 'text-[#647085]'} truncate">${p1c} cặp • ${p2c} từ • ${p3c} câu</div>
+          </button>
+        `;
+      }
+      container.innerHTML = html;
+      const cur = examDatabase[String(currentExamSet)];
+      const badge = document.getElementById('exam-source-badge');
+      if (badge && cur) badge.innerText = cur.source_papers || `Bộ Đề 0${currentExamSet}`;
+    }
 
-      let matched = 0;
-      const sentences = getCurrentSentenceList();
+    function selectExamSet(setId) {
+      currentExamSet = setId;
+      stopSampleAudio();
+      renderExamSets();
+      renderExamItems();
+    }
 
-      for (const file of files) {
-        const name = file.name.toLowerCase();
-        // Match pattern: audio_<A>_spk_<S>_sent_<I>
-        const m = name.match(/audio_(\d+)_spk_(\d+)_sent_(\d+)/);
-        if (m) {
-          const aNum = parseInt(m[1], 10);
-          const spk = parseInt(m[2], 10);
-          const sIdx = parseInt(m[3], 10);
-          const itemKey = `${aNum}_${spk}_${sIdx}`;
-          const base64 = await blobToBase64(file);
-          recordedChunksMap[itemKey] = {
-            blob: file,
-            base64: base64,
-            blobUrl: URL.createObjectURL(file),
-            duration: 0,
-            spokenText: ''
-          };
-          matched++;
-          continue;
+    function selectExamPart(partNum) {
+      currentExamPart = partNum;
+      [1, 2, 3].forEach(p => {
+        const btn = document.getElementById(`tab-exam-part-${p}`);
+        if (!btn) return;
+        if (p === partNum) {
+          btn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1D4ED8] text-white shadow-sm transition-all";
+        } else {
+          btn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-[#667085] border border-[#E5EAF1] hover:text-[#172033] transition-all";
         }
-        // Fallback match: cau_<N> or sent_<N> (1-based or 0-based in current view)
-        const mCau = name.match(/(?:cau|sentence|line)[_-]?(\d+)/);
-        if (mCau) {
-          const idx = parseInt(mCau[1], 10) - 1;
-          if (idx >= 0 && idx < sentences.length) {
-            const itemKey = getSentenceKeyFor(currentAudio, sentences[idx]);
-            const base64 = await blobToBase64(file);
-            recordedChunksMap[itemKey] = {
-              blob: file,
-              base64: base64,
-              blobUrl: URL.createObjectURL(file),
-              duration: 0,
-              spokenText: sentences[idx].text
-            };
-            matched++;
+      });
+      stopSampleAudio();
+      renderExamItems();
+    }
+
+    function getExamItemList() {
+      const s = examDatabase[String(currentExamSet)];
+      if (!s) return [];
+      return s[`part_${currentExamPart}`] || [];
+    }
+
+    function getExamTargetText(item) {
+      if (currentExamPart === 1) return `${item.w1} ${item.w2}`;
+      if (currentExamPart === 2) return item.word;
+      return item.text || '';
+    }
+
+    function updateExamProgress() {
+      const items = getExamItemList();
+      let done = 0;
+      let scoreSum = 0;
+      let scoreCount = 0;
+      items.forEach((_, idx) => {
+        const k = `${currentExamSet}_p${currentExamPart}_${idx}`;
+        const rec = examChunksMap[k];
+        if (rec) {
+          done++;
+          if (rec.evalData && typeof rec.evalData.score === 'number') {
+            scoreSum += rec.evalData.score;
+            scoreCount++;
           }
         }
+      });
+      const pEl = document.getElementById('exam-progress-text');
+      const aEl = document.getElementById('exam-avg-score');
+      if (pEl) pEl.innerText = `${done} / ${items.length}`;
+      if (aEl) aEl.innerText = scoreCount > 0 ? `${Math.round(scoreSum / scoreCount)}/100` : '--';
+    }
+
+    function renderExamItems() {
+      const container = document.getElementById('exam-items-container');
+      const mergeBtn = document.getElementById('btn-merge-exam-p3');
+      if (mergeBtn) {
+        if (currentExamPart === 3) mergeBtn.classList.remove('hidden');
+        else mergeBtn.classList.add('hidden');
+      }
+      if (!container) return;
+
+      const items = getExamItemList();
+      let html = '';
+
+      items.forEach((item, idx) => {
+        const key = `${currentExamSet}_p${currentExamPart}_${idx}`;
+        const rec = examChunksMap[key];
+        const hasRec = Boolean(rec);
+
+        let bodyHtml = '';
+        if (currentExamPart === 1) {
+          bodyHtml = `
+            <div class="flex items-center gap-3 flex-wrap">
+              <div class="px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <span class="text-lg font-extrabold text-[#101D35]">${escapeHtml(item.w1)}</span>
+                <span class="ml-1.5 text-xs font-mono text-[#1D4ED8] font-semibold">${escapeHtml(item.ipa1)}</span>
+              </div>
+              <span class="text-[#94A3B8] font-bold">↔</span>
+              <div class="px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <span class="text-lg font-extrabold text-[#101D35]">${escapeHtml(item.w2)}</span>
+                <span class="ml-1.5 text-xs font-mono text-[#1D4ED8] font-semibold">${escapeHtml(item.ipa2)}</span>
+              </div>
+            </div>
+          `;
+        } else if (currentExamPart === 2) {
+          bodyHtml = `
+            <div class="space-y-1">
+              <div class="flex items-baseline gap-2.5 flex-wrap">
+                <span class="text-lg sm:text-xl font-extrabold text-[#101D35]">${escapeHtml(item.word)}</span>
+                <span class="text-xs font-semibold text-[#647085]">(${escapeHtml(item.pos || 'word')})</span>
+                <span class="text-xs sm:text-sm font-mono font-bold text-[#1D4ED8]">${escapeHtml(item.ipa)}</span>
+              </div>
+              <div class="text-xs sm:text-sm text-[#475569]">Nghĩa: <span class="font-semibold text-[#172033]">${escapeHtml(item.vi)}</span></div>
+            </div>
+          `;
+        } else {
+          bodyHtml = `
+            <div class="space-y-1.5">
+              <div class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
+                ${escapeHtml(item.speaker)}
+              </div>
+              <div class="text-base sm:text-lg font-bold text-[#172033] leading-relaxed">${escapeHtml(item.text)}</div>
+              ${item.vi_guide ? `
+                <div class="px-3 py-1.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-xs sm:text-sm text-[#92400E] font-semibold">
+                  <span class="font-bold text-[#B45309]">🗣️ Ngữ điệu:</span> ${escapeHtml(item.vi_guide)}
+                </div>
+              ` : ''}
+              <div class="text-xs text-[#667085] italic">${escapeHtml(item.vi)}</div>
+            </div>
+          `;
+        }
+
+        html += `
+          <div id="exam-card-${idx}" class="bg-white border ${hasRec ? 'border-[#A6F4C5] bg-[#F0FDF4]/30' : 'border-[#E5EAF1]'} rounded-2xl p-5 shadow-sm space-y-3.5 transition-all">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${hasRec ? 'bg-[#ECFDF3] text-[#16A36A] border border-[#A6F4C5]' : 'bg-[#F5F7FA] text-[#667085] border border-[#E5EAF1]'} font-mono">
+                  #${idx + 1} / ${items.length}
+                </span>
+                <span id="exam-status-${idx}" class="text-xs font-semibold ${hasRec ? 'text-[#16A36A]' : 'text-[#667085]'}">
+                  ${hasRec ? `✓ Đã thu (${rec.duration || 0}s)` : 'Chưa thu'}
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="playExamSample(${idx}, currentPlaybackSpeed, this)" class="text-xs font-bold bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-all">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                  <span>Nghe Mẫu (<span id="exam-speed-tag-${idx}">${currentPlaybackSpeed}x</span>)</span>
+                </button>
+                <div class="inline-flex rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-0.5 text-[11px] font-bold">
+                  <button onclick="playExamSample(${idx}, 0.75, this)" class="px-2 py-0.5 rounded text-[#475569] hover:text-[#1D4ED8] hover:bg-white">0.75x</button>
+                  <button onclick="playExamSample(${idx}, 1.0, this)" class="px-2 py-0.5 rounded text-[#475569] hover:text-[#1D4ED8] hover:bg-white">1.0x</button>
+                  <button onclick="playExamSample(${idx}, 1.25, this)" class="px-2 py-0.5 rounded text-[#475569] hover:text-[#1D4ED8] hover:bg-white">1.25x</button>
+                </div>
+              </div>
+            </div>
+
+            ${bodyHtml}
+
+            <div class="pt-3 border-t border-[#F1F5F9] flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="toggleExamRecord(${idx})" id="exam-btn-rec-${idx}" class="px-4 py-2 rounded-xl text-xs font-bold ${hasRec ? 'bg-white border border-[#CBD5E1] text-[#172033] hover:bg-[#F8FAFC]' : 'bg-[#EF4444] hover:bg-[#DC2626] text-white'} flex items-center gap-1.5 shadow-sm transition-all">
+                  <i data-lucide="mic" class="w-3.5 h-3.5 ${hasRec ? 'text-[#EF4444]' : 'text-white'}"></i>
+                  <span id="exam-lbl-rec-${idx}">${hasRec ? 'Thu Lại' : 'Thu Âm'}</span>
+                </button>
+                <button onclick="evaluateExamItem(${idx})" id="exam-btn-eval-${idx}" class="${hasRec ? 'inline-flex' : 'hidden'} px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1D4ED8] hover:bg-[#1E40AF] text-white items-center gap-1.5 shadow-sm transition-all">
+                  <i data-lucide="target" class="w-3.5 h-3.5"></i>
+                  <span>Chấm Điểm AI</span>
+                </button>
+              </div>
+              <div id="exam-player-box-${idx}" class="${hasRec ? 'flex' : 'hidden'} items-center gap-2">
+                <audio id="exam-audio-${idx}" controls src="${hasRec ? rec.blobUrl : ''}" class="h-8 max-w-[220px] rounded-lg"></audio>
+              </div>
+            </div>
+
+            <div id="exam-eval-box-${idx}" class="${hasRec && rec.evalData ? '' : 'hidden'} p-4 rounded-xl border border-[#E5EAF1] bg-[#F8FAFC] space-y-3">
+              ${hasRec && rec.evalData ? renderEvaluationHtml(rec.evalData) : ''}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      safeCreateIcons();
+      updateExamProgress();
+    }
+
+    function playExamSample(idx, speed, btnElement) {
+      const items = getExamItemList();
+      const item = items[idx];
+      if (!item) return;
+      const chosenSpeed = (typeof speed === 'number' && speed > 0) ? speed : currentPlaybackSpeed;
+      stopSampleAudio();
+
+      const samplePath = `sample_audio/exam/exam_${currentExamSet}_p${currentExamPart}_${idx}.mp3`;
+      const audio = new Audio(samplePath);
+      audio.playbackRate = chosenSpeed;
+      currentSampleAudio = audio;
+      if (btnElement) {
+        currentActiveSampleBtn = btnElement;
+        btnElement.classList.add('playing-pulse', 'ring-2', 'ring-[#1D4ED8]');
+      }
+      audio.onended = () => stopSampleAudio();
+      audio.onerror = () => speakWebSpeech(getExamTargetText(item), chosenSpeed, btnElement);
+      audio.play().catch(() => speakWebSpeech(getExamTargetText(item), chosenSpeed, btnElement));
+    }
+
+    async function toggleExamRecord(idx) {
+      if (examActiveIdx !== null && examActiveIdx === idx) {
+        if (examActiveRecorder && examActiveRecorder.state !== 'inactive') examActiveRecorder.stop();
+        return;
+      }
+      if (examActiveIdx !== null && examActiveRecorder && examActiveRecorder.state !== 'inactive') {
+        examActiveRecorder.stop();
       }
 
-      inputEl.value = '';
-      renderSentences();
-      if (matched > 0) {
-        showToast('success', 'Nạp hàng loạt thành công', `Đã nạp ${matched} file âm thanh vào kịch bản.`);
-      } else {
-        showToast('warning', 'Không khớp tên file', 'Hãy đặt tên dạng audio_1_spk_1_sent_0.wav hoặc nạp từng câu.');
+      try {
+        examTranscript = "";
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        let options = MediaRecorder.isTypeSupported('audio/webm') ? { mimeType: 'audio/webm' } : { mimeType: 'audio/mp4' };
+        examActiveRecorder = new MediaRecorder(stream, options);
+        let chunks = [];
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRec) {
+          try {
+            examStt = new SpeechRec();
+            examStt.lang = 'en-US';
+            examStt.continuous = true;
+            examStt.interimResults = true;
+            examStt.maxAlternatives = 3;
+            examStt.onresult = (e) => {
+              let t = '';
+              for (let i = 0; i < e.results.length; i++) {
+                t += e.results[i][0].transcript + ' ';
+              }
+              examTranscript = t.trim();
+            };
+            examStt.start();
+          } catch (e) {}
+        }
+
+        examActiveRecorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+        examActiveRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          clearInterval(examRecTimer);
+          if (examStt) { try { examStt.stop(); } catch (e) {} examStt = null; }
+
+          const blob = new Blob(chunks, { type: examActiveRecorder.mimeType || 'audio/webm' });
+          const blobUrl = URL.createObjectURL(blob);
+          const base64 = await blobToBase64(blob);
+          const key = `${currentExamSet}_p${currentExamPart}_${idx}`;
+          examChunksMap[key] = {
+            blob, base64, blobUrl,
+            duration: examRecSeconds,
+            spokenText: examTranscript
+          };
+          examActiveIdx = null;
+          renderExamItems();
+          showToast('success', 'Đã thu âm xong', `Mục #${idx + 1} (${examRecSeconds}s). Bấm "Chấm Điểm AI" để kiểm tra!`);
+        };
+
+        examActiveIdx = idx;
+        examRecSeconds = 0;
+        examActiveRecorder.start(200);
+        const btn = document.getElementById(`exam-btn-rec-${idx}`);
+        const lbl = document.getElementById(`exam-lbl-rec-${idx}`);
+        if (btn) btn.className = "px-4 py-2 rounded-xl text-xs font-bold bg-[#172033] text-white flex items-center gap-1.5 shadow-sm recording-pulse";
+        if (lbl) lbl.innerText = "Dừng Thu (0s)";
+        examRecTimer = setInterval(() => {
+          examRecSeconds++;
+          if (lbl) lbl.innerText = `Dừng Thu (${examRecSeconds}s)`;
+        }, 1000);
+      } catch (err) {
+        showToast('error', 'Không mở được Micro', 'Vui lòng cấp quyền Microphone cho trình duyệt.');
       }
     }
 
-    // Export user's recorded sentences as a single clean WAV sample for Google Colab Seed-VC
-    async function exportVoiceSampleForColab() {
-      const audioList = [];
-      Object.values(recordedChunksMap).forEach(rec => {
-        if (rec && rec.base64) audioList.push(rec.base64);
-      });
+    async function evaluateExamItem(idx) {
+      const items = getExamItemList();
+      const item = items[idx];
+      const key = `${currentExamSet}_p${currentExamPart}_${idx}`;
+      const rec = examChunksMap[key];
+      if (!item || !rec) return;
 
-      if (audioList.length === 0) {
-        showToast('warning', 'Chưa có giọng thu', 'Hãy thu ít nhất 2–3 câu bằng giọng thật của bạn trước khi xuất mẫu!');
-        return;
-      }
+      const targetText = getExamTargetText(item);
+      const btn = document.getElementById(`exam-btn-eval-${idx}`);
+      const box = document.getElementById(`exam-eval-box-${idx}`);
+      if (btn) { btn.disabled = true; btn.innerHTML = 'Đang chấm...'; }
 
-      const btn = document.getElementById('btn-export-sample');
-      if (btn) btn.disabled = true;
-
+      let finalRes = null;
       try {
-        const res = await fetch('/api/voice/export-sample', {
+        const res = await fetch('/api/voice/evaluate-sentence', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ audioList: audioList })
+          body: JSON.stringify({
+            targetText,
+            spokenText: rec.spokenText || '',
+            audioNum: currentExamSet,
+            audioBase64: rec.base64
+          })
         });
-        const cType = res.headers.get('content-type') || '';
-        if (res.ok && cType.includes('application/json')) {
+        if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+          const data = await res.json();
+          if (data && data.success) finalRes = data;
+        }
+      } catch (e) {}
+
+      if (!finalRes) {
+        finalRes = localClientEvaluate(targetText, rec.spokenText || '', currentExamSet);
+      }
+
+      rec.evalData = finalRes;
+      if (box) {
+        box.innerHTML = renderEvaluationHtml(finalRes);
+        box.classList.remove('hidden');
+      }
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="target" class="w-3.5 h-3.5"></i><span>Chấm Điểm AI</span>`;
+        safeCreateIcons();
+      }
+      updateExamProgress();
+      showToast('info', `Kết quả: ${finalRes.score}/100`, finalRes.grade || '');
+    }
+
+    async function mergeExamPart3() {
+      if (currentExamPart !== 3) return;
+      const items = getExamItemList();
+      const payload = [];
+      let recCount = 0;
+      items.forEach((item, idx) => {
+        const key = `${currentExamSet}_p3_${idx}`;
+        const rec = examChunksMap[key];
+        if (rec && rec.base64) {
+          recCount++;
+          payload.push({ num: idx + 1, speaker: (idx % 2) + 1, text: item.text, audioBase64: rec.base64, useFallbackTts: false });
+        }
+      });
+      if (recCount === 0) {
+        showToast('warning', 'Chưa thu âm', 'Hãy thu ít nhất 1 câu trong Part 3 trước khi ghép!');
+        return;
+      }
+      try {
+        const res = await fetch('/api/voice/merge-sentences', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ audioNum: `OnThi_De${currentExamSet}`, speaker: 'all', silenceMs: 350, cleanNoise: true, trimSilence: true, normalize: true, sentences: payload })
+        });
+        if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
           const data = await res.json();
           if (data.success && data.audioUrl) {
-            const a = document.createElement('a');
-            a.href = data.audioUrl + '?t=' + Date.now();
-            a.download = data.fileName || 'My_Voice_Sample_Colab.wav';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            showToast('success', 'Đã xuất giọng mẫu (.WAV)', `Gộp ${data.count} câu thu thật thành My_Voice_Sample_Colab.wav.`);
+            const card = document.getElementById('exam-merged-card');
+            const player = document.getElementById('exam-merged-player');
+            const dl = document.getElementById('exam-merged-dl');
+            const title = document.getElementById('exam-merged-title');
+            if (player) player.src = data.audioUrl + '?t=' + Date.now();
+            if (dl) { dl.href = data.audioUrl + '?t=' + Date.now(); dl.download = data.fileName || `OnThi_De${currentExamSet}_Part3.mp3`; }
+            if (title) title.innerText = `Đã ghép ${recCount} câu Part 3 — Bộ Đề 0${currentExamSet}!`;
+            if (card) card.classList.remove('hidden');
+            if (player) player.play();
             return;
           }
         }
-        throw new Error('Server không phản hồi');
-      } catch (e) {
-        showToast('error', 'Lỗi xuất giọng mẫu', 'Hãy đảm bảo server cục bộ cổng 5180 đang chạy.');
-      } finally {
-        if (btn) btn.disabled = false;
-      }
+      } catch (e) {}
+      showToast('error', 'Không ghép được', 'Hãy đảm bảo server cục bộ cổng 5180 đang chạy.');
     }
 
     // Explicitly bind all public functions to window for 100% inline onclick reliability
+    window.switchAppMode = switchAppMode;
+    window.selectExamSet = selectExamSet;
+    window.selectExamPart = selectExamPart;
+    window.playExamSample = playExamSample;
+    window.toggleExamRecord = toggleExamRecord;
+    window.evaluateExamItem = evaluateExamItem;
+    window.mergeExamPart3 = mergeExamPart3;
     window.selectAudio = selectAudio;
     window.selectSpeaker = selectSpeaker;
     window.toggleSplitMode = toggleSplitMode;
@@ -2207,9 +3679,6 @@
     window.toggleRecord = toggleRecord;
     window.evaluateSentence = evaluateSentence;
     window.mergeRecordedSentences = mergeRecordedSentences;
-    window.uploadSentenceAudio = uploadSentenceAudio;
-    window.bulkImportConvertedAudio = bulkImportConvertedAudio;
-    window.exportVoiceSampleForColab = exportVoiceSampleForColab;
     window.showToast = showToast;
 
     // Start App on Load
