@@ -955,6 +955,10 @@ HTML_CONTENT = r"""<!DOCTYPE html>
               }
               currentTranscript = t.trim();
               altTranscript = alts.trim();
+              const badgeEl = document.getElementById(`badge-status-${idx}`);
+              if (badgeEl && currentTranscript) {
+                badgeEl.innerHTML = `<span class="text-[#1D4ED8] font-bold">🎙️ "${escapeHtml(currentTranscript)}"</span>`;
+              }
             };
             activeSttRecognition.start();
           } catch (e) {
@@ -1113,7 +1117,8 @@ HTML_CONTENT = r"""<!DOCTYPE html>
 
       } catch (err) {
         // Fallback local evaluation (works completely offline, zero key)
-        const fallbackData = computeClientPhoneticScore(targetText, rec.spokenText || "", rec.altText || "");
+        const samplePath = sentenceObj.isSubSplit ? null : `sample_audio/audio_${currentAudio}_spk_${sentenceObj.speaker}_sent_${sentenceObj.spkIdx}.mp3`;
+        const fallbackData = await evaluateWithClientHybrid(targetText, rec.spokenText || "", rec.altText || "", rec.blob, samplePath);
         rec.evalData = fallbackData;
         if (evalBox) {
           evalBox.innerHTML = renderEvaluationHtml(fallbackData);
@@ -1155,6 +1160,24 @@ HTML_CONTENT = r"""<!DOCTYPE html>
         `;
       });
 
+      const metrics = data.metrics || null;
+      const metricsHtml = metrics ? `
+        <div class="grid grid-cols-3 gap-2 py-2">
+          <div class="p-2 rounded-lg bg-white border border-[#E5EAF1]">
+            <div class="text-[10px] font-bold text-[#647085] uppercase">Chính xác từ</div>
+            <div class="text-sm font-extrabold text-[#1D4ED8]">${metrics.accuracy}/100</div>
+          </div>
+          <div class="p-2 rounded-lg bg-white border border-[#E5EAF1]">
+            <div class="text-[10px] font-bold text-[#647085] uppercase">Độ rõ âm (Mic)</div>
+            <div class="text-sm font-extrabold text-[#16A36A]">${metrics.clarity}/100</div>
+          </div>
+          <div class="p-2 rounded-lg bg-white border border-[#E5EAF1]">
+            <div class="text-[10px] font-bold text-[#647085] uppercase">Nhịp độ hơi</div>
+            <div class="text-sm font-extrabold text-[#7C3AED]">${metrics.fluency}/100</div>
+          </div>
+        </div>
+      ` : '';
+
       return `
         <div class="flex items-center justify-between flex-wrap gap-2 border-b border-[#E5EAF1] pb-2.5">
           <div class="flex items-center gap-2.5">
@@ -1164,13 +1187,15 @@ HTML_CONTENT = r"""<!DOCTYPE html>
             <div class="text-xs font-bold text-[#172033]">${escapeHtml(data.grade || '')}</div>
           </div>
           <div class="text-[10px] text-[#667085] bg-white border border-[#E5EAF1] px-2 py-0.5 rounded flex items-center gap-1">
-            <i data-lucide="cpu" class="w-3 h-3 text-[#1D4ED8]"></i> Engine: <strong class="text-[#172033]">${escapeHtml(data.engine || 'Local Phonetic AI')}</strong>
+            <i data-lucide="cpu" class="w-3 h-3 text-[#1D4ED8]"></i> Engine: <strong class="text-[#172033]">${escapeHtml(data.engine || 'Hybrid Phonetic + WebAudio')}</strong>
           </div>
         </div>
 
+        ${metricsHtml}
+
         <div>
           <div class="text-[11px] font-semibold text-[#475569] mb-2 px-2.5 py-1.5 rounded-lg bg-white border border-[#E2E8F0]">
-            🗣️ Hệ thống nghe bạn đọc: <span class="font-bold text-[#101D35]">${data.spokenTranscript ? `"${escapeHtml(data.spokenTranscript)}"` : '(Chưa nhận diện được lời nói từ Micro)'}</span>
+            🗣️ Hệ thống nghe bạn đọc: <span class="font-bold text-[#101D35]">${data.spokenTranscript ? `"${escapeHtml(data.spokenTranscript)}"` : '(Chưa bắt được chữ — nói to, rõ 1–2s bằng Chrome/Edge)'}</span>
           </div>
           <div class="text-[10px] uppercase font-bold text-[#667085] mb-1">Chi tiết từng từ đã phát âm:</div>
           <div class="flex flex-wrap gap-1 leading-relaxed">
@@ -1180,7 +1205,7 @@ HTML_CONTENT = r"""<!DOCTYPE html>
 
         <div class="p-3 rounded-lg bg-white border border-[#E5EAF1] text-xs space-y-1">
           <div class="text-[11px] font-bold text-[#1D4ED8] flex items-center gap-1">
-            <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> Nhận xét & Khẩu hình:
+            <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> Nhận xét &amp; Khẩu hình:
           </div>
           <p class="text-[#667085] leading-relaxed text-[11px]">
             ${escapeHtml(data.generalAdvice || '')}
@@ -1221,6 +1246,37 @@ HTML_CONTENT = r"""<!DOCTYPE html>
       return 1 - dp[m][n] / Math.max(m, n);
     }
 
+    const CLIENT_HOMOPHONE_GROUPS = [
+      ["wait", "weight"], ["sale", "sail"], ["made", "maid"], ["here", "hear"],
+      ["our", "hour"], ["by", "buy", "bye"], ["two", "too", "to"], ["for", "four"],
+      ["see", "sea", "c"], ["right", "write"], ["no", "know"], ["pear", "pair"],
+      ["bear", "bare"], ["wear", "where"], ["sun", "son"], ["one", "won"],
+      ["red", "read"], ["led", "lead"], ["rode", "road"], ["meet", "meat"],
+      ["week", "weak"], ["peace", "piece"], ["steal", "steel"], ["heal", "heel"],
+      ["be", "bee"], ["in", "inn"], ["oh", "owe"], ["so", "sew", "sow"],
+      ["new", "knew"], ["blew", "blue"], ["threw", "through"], ["wood", "would"],
+      ["flour", "flower"], ["brake", "break"], ["tail", "tale"], ["male", "mail"],
+      ["pale", "pail"], ["way", "weigh"], ["hey", "hay"], ["hi", "high"],
+      ["eye", "i"], ["you", "u"], ["are", "r"], ["why", "y"],
+      ["bean", "been"], ["cheque", "check"], ["wok", "walk"]
+    ];
+    const CLIENT_HOMOPHONE_MAP = {};
+    CLIENT_HOMOPHONE_GROUPS.forEach(grp => grp.forEach(w => { CLIENT_HOMOPHONE_MAP[w] = grp; }));
+
+    function isClientHomophone(w1, w2) {
+      return Boolean(CLIENT_HOMOPHONE_MAP[w1] && CLIENT_HOMOPHONE_MAP[w1].includes(w2));
+    }
+
+    function phoneticKeyClient(w) {
+      w = (w || '').toLowerCase().replace(/[^a-z]/g, '');
+      if (!w) return '';
+      w = w.replace(/^kn/, 'n').replace(/^wr/, 'r').replace(/^wh/, 'w');
+      w = w.replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/qu/g, 'kw');
+      w = w.replace(/ee|ea/g, 'i').replace(/oo/g, 'u');
+      w = w.replace(/sh/g, 'S').replace(/ch/g, 'C').replace(/th/g, 'T');
+      return w.replace(/([a-z])\1+/g, '$1');
+    }
+
     function stopSttAndFlush(sttInstance) {
       return new Promise((resolve) => {
         if (!sttInstance) { resolve(); return; }
@@ -1235,6 +1291,61 @@ HTML_CONTENT = r"""<!DOCTYPE html>
       });
     }
 
+    async function analyzeRecordedAudio(blob, sampleUrl) {
+      const result = { clarity: 78, fluency: 80, activeSec: 0, rms: 0 };
+      if (!blob) return result;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return result;
+        const ctx = new AudioCtx();
+        const arr = await blob.arrayBuffer();
+        const buf = await ctx.decodeAudioData(arr.slice(0));
+        const data = buf.getChannelData(0);
+        const sr = buf.sampleRate;
+
+        let sumSq = 0;
+        let activeSamples = 0;
+        let startIdx = data.length, endIdx = 0;
+        for (let i = 0; i < data.length; i++) {
+          const v = Math.abs(data[i]);
+          sumSq += v * v;
+          if (v > 0.012) {
+            activeSamples++;
+            if (i < startIdx) startIdx = i;
+            if (i > endIdx) endIdx = i;
+          }
+        }
+        const rms = Math.sqrt(sumSq / Math.max(1, data.length));
+        const activeSec = endIdx > startIdx ? (endIdx - startIdx) / sr : buf.duration;
+        result.rms = rms;
+        result.activeSec = activeSec;
+
+        // Clarity score from real mic RMS (0.01 = very quiet, 0.04+ = clear voice)
+        if (rms < 0.004) result.clarity = 35;
+        else if (rms < 0.012) result.clarity = 62;
+        else if (rms < 0.025) result.clarity = 80;
+        else result.clarity = Math.min(98, Math.round(85 + Math.min(13, (rms - 0.025) * 260)));
+
+        // Fluency/Pacing score compared to native sample duration if available
+        if (sampleUrl) {
+          try {
+            const resp = await fetch(sampleUrl);
+            if (resp.ok) {
+              const sArr = await resp.arrayBuffer();
+              const sBuf = await ctx.decodeAudioData(sArr);
+              const refSec = Math.max(0.4, sBuf.duration);
+              const ratio = activeSec / refSec;
+              // Ideal pacing ratio: 0.75x - 1.35x of native sample
+              const diff = Math.abs(1 - ratio);
+              result.fluency = Math.max(50, Math.min(98, Math.round(98 - diff * 55)));
+            }
+          } catch (e) {}
+        }
+        try { await ctx.close(); } catch (e) {}
+      } catch (e) {}
+      return result;
+    }
+
     function computeClientPhoneticScore(targetText, spokenText, altText = "") {
       const cleanTarget = targetText.toLowerCase().replace(/[^a-z0-9' ]/g, '').split(/\s+/).filter(Boolean);
       const cleanSpoken = spokenText.toLowerCase().replace(/[^a-z0-9' ]/g, '').split(/\s+/).filter(Boolean);
@@ -1246,13 +1357,13 @@ HTML_CONTENT = r"""<!DOCTYPE html>
         return {
           success: true,
           score: 0,
-          grade: 'Chưa nhận diện được giọng',
-          engine: 'Client Phonetic AI (Browser)',
+          grade: 'Chưa nhận diện được chữ',
+          engine: 'Hybrid Phonetic + WebAudio',
           spokenTranscript: '',
           wordsAnalysis: cleanTarget.map(word => ({
-            word, status: 'warning', feedback: 'Chưa thu được lời nói (STT trống).'
+            word, status: 'warning', feedback: 'STT chưa bắt được chữ (hãy nói to, rõ 1–2s bằng Chrome/Edge).'
           })),
-          generalAdvice: 'Trình duyệt chưa bắt được lời nói từ micro. Hãy dùng Chrome/Edge, nói to rõ 1–2 giây rồi mới bấm Dừng Thu.'
+          generalAdvice: 'Trình duyệt chưa chuyển được giọng nói thành chữ. Hãy dùng Chrome/Edge, nói to rõ sát micro 1–2 giây rồi bấm Dừng.'
         };
       }
 
@@ -1261,22 +1372,30 @@ HTML_CONTENT = r"""<!DOCTYPE html>
 
       const analysis = cleanTarget.map(word => {
         const pair = pairsMap[word];
+        const counter = pair ? pair.counter : null;
         const weight = pair ? 2 : 1;
         weightSum += weight;
 
         const exactIdx = spokenPool.indexOf(word);
         if (exactIdx !== -1) {
           spokenPool.splice(exactIdx, 1);
-          scoreSum += 95 * weight;
+          scoreSum += 96 * weight;
           return { word, status: 'good', feedback: 'Phát âm chuẩn xác!' };
         }
 
-        if (pair && pair.counter) {
-          const cIdx = spokenPool.indexOf(pair.counter);
+        const homoIdx = spokenPool.findIndex(sw => sw !== counter && isClientHomophone(word, sw));
+        if (homoIdx !== -1) {
+          const hw = spokenPool.splice(homoIdx, 1)[0];
+          scoreSum += 95 * weight;
+          return { word, status: 'good', feedback: `Phát âm chuẩn xác! (Đồng âm với '${hw}')` };
+        }
+
+        if (counter) {
+          const cIdx = spokenPool.indexOf(counter);
           if (cIdx !== -1) {
             spokenPool.splice(cIdx, 1);
             scoreSum += 55 * weight;
-            return { word, status: 'warning', feedback: `Đọc nhầm sang từ '${pair.counter}'. Phân biệt rõ ${word} (${pair.ipa}) với ${pair.counter}!` };
+            return { word, status: 'warning', feedback: `Đọc nhầm sang từ '${counter}'. Phân biệt rõ ${word} (${pair.ipa}) với ${counter}!` };
           }
         }
 
@@ -1285,15 +1404,19 @@ HTML_CONTENT = r"""<!DOCTYPE html>
           return { word, status: 'good', feedback: 'Phát âm đúng (nhận diện qua phương án phụ).' };
         }
 
+        const wPk = phoneticKeyClient(word);
         let bestIdx = -1, bestSim = 0;
         spokenPool.forEach((sw, i) => {
-          const sim = strSimilarity(word, sw);
+          if (counter && sw === counter) return;
+          const sSim = strSimilarity(word, sw);
+          const pSim = wPk ? strSimilarity(wPk, phoneticKeyClient(sw)) : 0;
+          const sim = Math.max(sSim, pSim);
           if (sim > bestSim) { bestSim = sim; bestIdx = i; }
         });
 
         if (bestSim >= 0.68 && bestIdx !== -1) {
           const sw = spokenPool.splice(bestIdx, 1)[0];
-          const s = Math.round(70 + bestSim * 22);
+          const s = Math.round(72 + bestSim * 22);
           scoreSum += s * weight;
           return { word, status: s >= 85 ? 'good' : 'warning', feedback: `Nghe gần đúng ('${sw}'). Chú ý âm đuôi.` };
         }
@@ -1303,27 +1426,52 @@ HTML_CONTENT = r"""<!DOCTYPE html>
       });
 
       const score = Math.round(scoreSum / Math.max(1, weightSum));
-      let grade = 'Cần Cải Thiện (C)';
-      let generalAdvice = 'Bấm Nghe Mẫu (0.75x) để nghe kỹ khẩu hình và thu lại rõ ràng hơn.';
-      if (score >= 88) {
-        grade = 'Xuất Sắc (A+)';
-        generalAdvice = 'Phát âm rất chuẩn xác, phân biệt tốt các cặp âm tối thiểu!';
-      } else if (score >= 78) {
-        grade = 'Rất Tốt (A)';
-        generalAdvice = 'Phát âm rõ ràng, chỉ cần chú ý thêm một vài âm đuôi.';
-      } else if (score >= 65) {
-        grade = 'Khá (B)';
-        generalAdvice = 'Chú ý phân biệt rõ các từ dễ nhầm lẫn trong cặp âm tối thiểu.';
-      }
-
       return {
         success: true,
         score: score,
-        grade: grade,
-        engine: 'Client Phonetic AI (Browser)',
+        grade: score >= 90 ? 'Xuất Sắc (A+)' : (score >= 80 ? 'Giỏi (A)' : (score >= 70 ? 'Khá (B)' : (score >= 55 ? 'Trung Bình (C)' : 'Cần Luyện Lại (D)'))),
+        engine: 'Hybrid Phonetic + WebAudio',
         spokenTranscript: spokenText,
         wordsAnalysis: analysis,
-        generalAdvice: generalAdvice
+        generalAdvice: score >= 88 ? 'Phát âm rất chuẩn xác, phân biệt tốt các cặp âm tối thiểu!' : 'Bấm Nghe Mẫu (0.75x) để nghe kỹ khẩu hình và thu lại rõ ràng hơn.'
+      };
+    }
+
+    async function evaluateWithClientHybrid(targetText, spokenText, altText, blob, sampleUrl) {
+      const phon = computeClientPhoneticScore(targetText, spokenText, altText);
+      const acoustic = await analyzeRecordedAudio(blob, sampleUrl);
+      const accuracy = phon.score;
+
+      let finalScore = 0;
+      if (accuracy > 0) {
+        finalScore = Math.round(accuracy * 0.70 + acoustic.clarity * 0.15 + acoustic.fluency * 0.15);
+      } else {
+        // STT empty: report acoustic clarity/fluency without faking accuracy
+        finalScore = Math.round(acoustic.clarity * 0.5 + acoustic.fluency * 0.5);
+      }
+
+      let grade = 'Cần Luyện Lại (D)';
+      if (accuracy === 0) {
+        grade = 'Chưa nhận diện chữ (Chỉ đo âm lượng/nhịp)';
+      } else if (finalScore >= 90) {
+        grade = 'Xuất Sắc (A+)';
+      } else if (finalScore >= 80) {
+        grade = 'Giỏi (A)';
+      } else if (finalScore >= 70) {
+        grade = 'Khá (B)';
+      } else if (finalScore >= 55) {
+        grade = 'Trung Bình (C)';
+      }
+
+      return {
+        ...phon,
+        score: finalScore,
+        grade: grade,
+        metrics: {
+          accuracy: accuracy,
+          clarity: acoustic.clarity,
+          fluency: acoustic.fluency
+        }
       };
     }
 
@@ -2066,6 +2214,10 @@ HTML_CONTENT = r"""<!DOCTYPE html>
               }
               examTranscript = t.trim();
               examAltTranscript = alts.trim();
+              const stEl = document.getElementById(`exam-status-${idx}`);
+              if (stEl && examTranscript) {
+                stEl.innerHTML = `<span class="text-[#1D4ED8] font-bold">🎙️ "${escapeHtml(examTranscript)}"</span>`;
+              }
             };
             examStt.start();
           } catch (e) {}
@@ -2140,7 +2292,8 @@ HTML_CONTENT = r"""<!DOCTYPE html>
       } catch (e) {}
 
       if (!finalRes) {
-        finalRes = computeClientPhoneticScore(targetText, rec.spokenText || '', rec.altText || '');
+        const samplePath = `sample_audio/exam/exam_${currentExamSet}_p${currentExamPart}_${idx}.mp3`;
+        finalRes = await evaluateWithClientHybrid(targetText, rec.spokenText || '', rec.altText || '', rec.blob, samplePath);
       }
 
       rec.evalData = finalRes;

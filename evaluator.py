@@ -115,6 +115,46 @@ def _load_exam_pairs():
 EXAM_PAIRS_DICT, EXAM_VOCAB_IPA = _load_exam_pairs()
 
 
+HOMOPHONE_GROUPS = [
+    {"wait", "weight"}, {"sale", "sail"}, {"made", "maid"}, {"here", "hear"},
+    {"our", "hour"}, {"by", "buy", "bye"}, {"two", "too", "to"}, {"for", "four"},
+    {"see", "sea", "c"}, {"right", "write"}, {"no", "know"}, {"pear", "pair"},
+    {"bear", "bare"}, {"wear", "where"}, {"sun", "son"}, {"one", "won"},
+    {"red", "read"}, {"led", "lead"}, {"rode", "road"}, {"meet", "meat"},
+    {"week", "weak"}, {"peace", "piece"}, {"steal", "steel"}, {"heal", "heel"},
+    {"be", "bee"}, {"in", "inn"}, {"oh", "owe"}, {"so", "sew", "sow"},
+    {"new", "knew"}, {"blew", "blue"}, {"threw", "through"}, {"wood", "would"},
+    {"flour", "flower"}, {"brake", "break"}, {"tail", "tale"}, {"male", "mail"},
+    {"pale", "pail"}, {"way", "weigh"}, {"hey", "hay"}, {"hi", "high"},
+    {"eye", "i"}, {"you", "u"}, {"are", "r"}, {"why", "y"},
+    {"bean", "been"}, {"cheque", "check"}, {"wok", "walk"}
+]
+
+HOMOPHONE_MAP = {}
+for _grp in HOMOPHONE_GROUPS:
+    for _w in _grp:
+        HOMOPHONE_MAP[_w] = _grp
+
+
+def is_homophone(w1, w2):
+    return w1 in HOMOPHONE_MAP and w2 in HOMOPHONE_MAP[w1]
+
+
+def phonetic_key(w):
+    """Lightweight English phonetic normalizer for comparing pronunciation similarity."""
+    w = re.sub(r"[^a-z]", "", w.lower())
+    if not w:
+        return ""
+    w = re.sub(r"^kn", "n", w)
+    w = re.sub(r"^wr", "r", w)
+    w = re.sub(r"^wh", "w", w)
+    w = w.replace("ph", "f").replace("ck", "k").replace("qu", "kw")
+    w = w.replace("ee", "i").replace("ea", "i").replace("oo", "u")
+    w = w.replace("sh", "S").replace("ch", "C").replace("th", "T")
+    w = re.sub(r"([a-z])\1+", r"\1", w)
+    return w
+
+
 def clean_word(w):
     return re.sub(r"[^a-zA-Z0-9']", "", w).lower()
 
@@ -138,26 +178,41 @@ def local_phonetic_evaluate(target_text, spoken_text, audio_num=1):
         tw = clean_word(orig_word)
         is_pair = tw in pairs_dict
         pair_info = pairs_dict.get(tw, {})
+        counter = pair_info.get("counter")
         word_ipa = pair_info.get("sound") or EXAM_VOCAB_IPA.get(tw, "")
         weight = 2.0 if is_pair else 1.0
 
-        # Exact match
+        # Exact match or Homophone match (identical pronunciation!)
         if tw in spoken_remaining:
             spoken_remaining.remove(tw)
             words_analysis.append({
                 "word": orig_word,
                 "clean": tw,
                 "status": "good",
-                "score": 95,
+                "score": 96,
                 "ipa": word_ipa,
                 "feedback": "Phát âm chuẩn xác!"
+            })
+            total_score_sum += 96 * weight
+            total_weight += weight
+            continue
+
+        homo_match = next((sw for sw in spoken_remaining if is_homophone(tw, sw) and sw != counter), None)
+        if homo_match:
+            spoken_remaining.remove(homo_match)
+            words_analysis.append({
+                "word": orig_word,
+                "clean": tw,
+                "status": "good",
+                "score": 95,
+                "ipa": word_ipa,
+                "feedback": f"Phát âm chuẩn xác! (Đồng âm với '{homo_match}')"
             })
             total_score_sum += 95 * weight
             total_weight += weight
             continue
 
         # Check minimal pair counter word (e.g. said 'pill' instead of 'peel')
-        counter = pair_info.get("counter")
         if counter and counter in spoken_remaining:
             spoken_remaining.remove(counter)
             advice = pair_info.get("advice", "Cần chú ý độ dài và khẩu hình.")
@@ -173,20 +228,30 @@ def local_phonetic_evaluate(target_text, spoken_text, audio_num=1):
             total_weight += weight
             continue
 
-        # Near match (Levenshtein ratio)
-        matches = difflib.get_close_matches(tw, spoken_remaining, n=1, cutoff=0.65)
-        if matches:
-            found_spoken = matches[0]
-            spoken_remaining.remove(found_spoken)
-            ratio = difflib.SequenceMatcher(None, tw, found_spoken).ratio()
-            score_est = int(70 + ratio * 20)
+        # Phonetic or spelling near match (never match the minimal-pair counter)
+        tw_pk = phonetic_key(tw)
+        best_sw = None
+        best_sim = 0.0
+        for sw in spoken_remaining:
+            if counter and sw == counter:
+                continue
+            s_sim = difflib.SequenceMatcher(None, tw, sw).ratio()
+            p_sim = difflib.SequenceMatcher(None, tw_pk, phonetic_key(sw)).ratio() if tw_pk else 0.0
+            sim = max(s_sim, p_sim)
+            if sim > best_sim:
+                best_sim = sim
+                best_sw = sw
+
+        if best_sw and best_sim >= 0.68:
+            spoken_remaining.remove(best_sw)
+            score_est = int(72 + best_sim * 22)
             words_analysis.append({
                 "word": orig_word,
                 "clean": tw,
                 "status": "good" if score_est >= 85 else "warning",
                 "score": score_est,
                 "ipa": word_ipa,
-                "feedback": f"Nghe gần đúng ('{found_spoken}'). Cần phát âm rõ âm đuôi."
+                "feedback": f"Nghe gần đúng ('{best_sw}'). Cần phát âm rõ âm đuôi."
             })
             total_score_sum += score_est * weight
             total_weight += weight
