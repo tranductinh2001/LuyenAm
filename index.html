@@ -3032,14 +3032,9 @@
           const cIdx = spokenPool.indexOf(counter);
           if (cIdx !== -1) {
             spokenPool.splice(cIdx, 1);
-            scoreSum += 55 * weight;
-            return { word, status: 'warning', feedback: `Đọc nhầm sang từ '${counter}'. Phân biệt rõ ${word} (${pair.ipa}) với ${counter}!` };
+            scoreSum += 30 * weight;
+            return { word, status: 'error', feedback: `Đọc nhầm sang từ '${counter}'. Phân biệt rõ ${word} (${pair.ipa}) với ${counter}!` };
           }
-        }
-
-        if (altPool.includes(word)) {
-          scoreSum += 88 * weight;
-          return { word, status: 'good', feedback: 'Phát âm đúng (nhận diện qua phương án phụ).' };
         }
 
         const wPk = phoneticKeyClient(word);
@@ -3052,18 +3047,24 @@
           if (sim > bestSim) { bestSim = sim; bestIdx = i; }
         });
 
-        if (bestSim >= 0.68 && bestIdx !== -1) {
+        if (bestSim >= 0.80 && bestIdx !== -1) {
           const sw = spokenPool.splice(bestIdx, 1)[0];
-          const s = Math.round(72 + bestSim * 22);
+          const s = Math.round(70 + (bestSim - 0.80) * 75);
           scoreSum += s * weight;
-          return { word, status: s >= 85 ? 'good' : 'warning', feedback: `Nghe gần đúng ('${sw}'). Chú ý âm đuôi.` };
+          return { word, status: 'warning', feedback: `Nghe gần đúng ('${sw}'). Chú ý âm đầu/âm đuôi.` };
         }
 
-        scoreSum += 35 * weight;
-        return { word, status: 'error', feedback: 'Chưa nhận diện được từ này hoặc phát âm chưa rõ.' };
+        if (altPool.includes(word) && !counter) {
+          scoreSum += 82 * weight;
+          return { word, status: 'good', feedback: 'Phát âm đúng (qua phương án phụ).' };
+        }
+
+        scoreSum += 0;
+        return { word, status: 'error', feedback: 'Đọc sai hoặc bị nuốt mất từ này.' };
       });
 
-      const score = Math.round(scoreSum / Math.max(1, weightSum));
+      const extraPenalty = Math.min(15, spokenPool.length * 4);
+      const score = Math.max(0, Math.round(scoreSum / Math.max(1, weightSum)) - extraPenalty);
       return {
         success: true,
         score: score,
@@ -3071,7 +3072,7 @@
         engine: 'Hybrid Phonetic + WebAudio',
         spokenTranscript: spokenText,
         wordsAnalysis: analysis,
-        generalAdvice: score >= 88 ? 'Phát âm rất chuẩn xác, phân biệt tốt các cặp âm tối thiểu!' : 'Bấm Nghe Mẫu (0.75x) để nghe kỹ khẩu hình và thu lại rõ ràng hơn.'
+        generalAdvice: score >= 88 ? 'Phát âm rất chuẩn xác, phân biệt tốt các cặp âm tối thiểu!' : 'Bấm Nghe Mẫu (0.5x / 0.75x) để nghe kỹ khẩu hình và thu lại rõ ràng hơn.'
       };
     }
 
@@ -3081,11 +3082,12 @@
       const accuracy = phon.score;
 
       let finalScore = 0;
-      if (accuracy > 0) {
-        finalScore = Math.round(accuracy * 0.70 + acoustic.clarity * 0.15 + acoustic.fluency * 0.15);
+      if (accuracy === 0) {
+        finalScore = 0;
+      } else if (accuracy < 60) {
+        finalScore = accuracy;
       } else {
-        // STT empty: report acoustic clarity/fluency without faking accuracy
-        finalScore = Math.round(acoustic.clarity * 0.5 + acoustic.fluency * 0.5);
+        finalScore = Math.round(accuracy * 0.85 + acoustic.clarity * 0.08 + acoustic.fluency * 0.07);
       }
 
       let grade = 'Cần Luyện Lại (D)';
@@ -3880,7 +3882,34 @@
             altText: examAltTranscript
           };
           examActiveIdx = null;
-          renderExamItems();
+          // Update ONLY this card in-place so the page NEVER jumps to top
+          const card = document.getElementById(`exam-card-${idx}`);
+          const btnRec = document.getElementById(`exam-btn-rec-${idx}`);
+          const lblRec = document.getElementById(`exam-lbl-rec-${idx}`);
+          const stEl = document.getElementById(`exam-status-${idx}`);
+          const btnEval = document.getElementById(`exam-btn-eval-${idx}`);
+          const playerBox = document.getElementById(`exam-player-box-${idx}`);
+          const audioEl = document.getElementById(`exam-audio-${idx}`);
+          if (card) card.className = "bg-white border border-[#A6F4C5] bg-[#F0FDF4]/30 rounded-2xl p-5 shadow-sm space-y-3.5 transition-all";
+          if (btnRec) {
+            btnRec.className = "px-4 py-2 rounded-xl text-xs font-bold bg-white border border-[#CBD5E1] text-[#172033] hover:bg-[#F8FAFC] flex items-center gap-1.5 shadow-sm transition-all";
+            btnRec.innerHTML = `<i data-lucide="mic" class="w-3.5 h-3.5 text-[#EF4444]"></i><span id="exam-lbl-rec-${idx}">Thu Lại</span>`;
+          }
+          if (stEl) {
+            stEl.className = "text-xs font-semibold text-[#16A36A]";
+            stEl.innerText = `✓ Đã thu (${examRecSeconds}s)`;
+          }
+          if (btnEval) {
+            btnEval.classList.remove('hidden');
+            btnEval.classList.add('inline-flex');
+          }
+          if (playerBox && audioEl) {
+            playerBox.classList.remove('hidden');
+            playerBox.classList.add('flex');
+            audioEl.src = blobUrl;
+          }
+          safeCreateIcons();
+          updateExamProgress();
           showToast('success', 'Đã thu âm xong', `Mục #${idx + 1} (${examRecSeconds}s). Bấm "Chấm Điểm AI" để kiểm tra!`);
         };
 

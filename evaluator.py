@@ -219,16 +219,16 @@ def local_phonetic_evaluate(target_text, spoken_text, audio_num=1):
             words_analysis.append({
                 "word": orig_word,
                 "clean": tw,
-                "status": "warning",
-                "score": 55,
+                "status": "error",
+                "score": 30,
                 "ipa": word_ipa,
                 "feedback": f"Đọc nhầm sang từ '{counter}'. {advice}"
             })
-            total_score_sum += 55 * weight
+            total_score_sum += 30 * weight
             total_weight += weight
             continue
 
-        # Phonetic or spelling near match (never match the minimal-pair counter)
+        # Phonetic or spelling near match (strict threshold >= 0.80, never match counter)
         tw_pk = phonetic_key(tw)
         best_sw = None
         best_sim = 0.0
@@ -242,16 +242,16 @@ def local_phonetic_evaluate(target_text, spoken_text, audio_num=1):
                 best_sim = sim
                 best_sw = sw
 
-        if best_sw and best_sim >= 0.68:
+        if best_sw and best_sim >= 0.80:
             spoken_remaining.remove(best_sw)
-            score_est = int(72 + best_sim * 22)
+            score_est = int(70 + (best_sim - 0.80) * 75)
             words_analysis.append({
                 "word": orig_word,
                 "clean": tw,
-                "status": "good" if score_est >= 85 else "warning",
+                "status": "warning",
                 "score": score_est,
                 "ipa": word_ipa,
-                "feedback": f"Nghe gần đúng ('{best_sw}'). Cần phát âm rõ âm đuôi."
+                "feedback": f"Nghe gần đúng ('{best_sw}'). Cần phát âm rõ âm đầu/âm đuôi."
             })
             total_score_sum += score_est * weight
             total_weight += weight
@@ -262,14 +262,15 @@ def local_phonetic_evaluate(target_text, spoken_text, audio_num=1):
             "word": orig_word,
             "clean": tw,
             "status": "error",
-            "score": 40,
-            "ipa": pair_info.get("sound", ""),
-            "feedback": "Chưa nhận diện được từ này hoặc bị nuốt âm."
+            "score": 0,
+            "ipa": word_ipa,
+            "feedback": "Đọc sai hoặc bị nuốt mất từ này."
         })
-        total_score_sum += 40 * weight
+        total_score_sum += 0 * weight
         total_weight += weight
 
-    overall_score = int(round(total_score_sum / max(1.0, total_weight)))
+    extra_penalty = min(15, len(spoken_remaining) * 4)
+    overall_score = max(0, int(round(total_score_sum / max(1.0, total_weight))) - extra_penalty)
 
     if not spoken_tokens:
         overall_score = 0
