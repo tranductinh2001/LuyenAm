@@ -1180,28 +1180,114 @@ HTML_CONTENT = r"""<!DOCTYPE html>
       `;
     }
 
-    function computeClientPhoneticScore(targetText, spokenText) {
-      const cleanTarget = targetText.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(Boolean);
-      const cleanSpoken = spokenText.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(Boolean);
+    function buildExamPairsMap() {
+      const map = {};
+      Object.values(examDatabase || {}).forEach(s => {
+        (s.part_1 || []).forEach(p => {
+          const w1 = (p.w1 || '').toLowerCase();
+          const w2 = (p.w2 || '').toLowerCase();
+          if (w1 && w2) {
+            map[w1] = { counter: w2, ipa: p.ipa1 || '' };
+            map[w2] = { counter: w1, ipa: p.ipa2 || '' };
+          }
+        });
+      });
+      return map;
+    }
 
-      let matched = 0;
-      const analysis = cleanTarget.map(word => {
-        if (cleanSpoken.includes(word)) {
-          matched++;
-          return { word, status: 'good', feedback: 'Phát âm chuẩn xác!' };
-        } else {
-          return { word, status: 'warning', feedback: 'Cần chú ý khẩu hình và âm đuôi.' };
+    function strSimilarity(a, b) {
+      if (a === b) return 1;
+      const m = a.length, n = b.length;
+      if (!m || !n) return 0;
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          dp[i][j] = a[i - 1] === b[j - 1]
+            ? dp[i - 1][j - 1]
+            : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
         }
+      }
+      return 1 - dp[m][n] / Math.max(m, n);
+    }
+
+    function computeClientPhoneticScore(targetText, spokenText) {
+      const cleanTarget = targetText.toLowerCase().replace(/[^a-z0-9' ]/g, '').split(/\s+/).filter(Boolean);
+      const cleanSpoken = spokenText.toLowerCase().replace(/[^a-z0-9' ]/g, '').split(/\s+/).filter(Boolean);
+      const pairsMap = buildExamPairsMap();
+      const spokenPool = [...cleanSpoken];
+
+      let scoreSum = 0;
+      let weightSum = 0;
+
+      const analysis = cleanTarget.map(word => {
+        const pair = pairsMap[word];
+        const weight = pair ? 2 : 1;
+        weightSum += weight;
+
+        const exactIdx = spokenPool.indexOf(word);
+        if (exactIdx !== -1) {
+          spokenPool.splice(exactIdx, 1);
+          scoreSum += 95 * weight;
+          return { word, status: 'good', feedback: 'Phát âm chuẩn xác!' };
+        }
+
+        if (pair && pair.counter) {
+          const cIdx = spokenPool.indexOf(pair.counter);
+          if (cIdx !== -1) {
+            spokenPool.splice(cIdx, 1);
+            scoreSum += 55 * weight;
+            return { word, status: 'warning', feedback: `Đọc nhầm sang từ '${pair.counter}'. Phân biệt rõ ${word} (${pair.ipa}) với ${pair.counter}!` };
+          }
+        }
+
+        let bestIdx = -1, bestSim = 0;
+        spokenPool.forEach((sw, i) => {
+          const sim = strSimilarity(word, sw);
+          if (sim > bestSim) { bestSim = sim; bestIdx = i; }
+        });
+
+        if (bestSim >= 0.7 && bestIdx !== -1) {
+          const sw = spokenPool.splice(bestIdx, 1)[0];
+          const s = Math.round(70 + bestSim * 22);
+          scoreSum += s * weight;
+          return { word, status: s >= 85 ? 'good' : 'warning', feedback: `Nghe gần đúng ('${sw}'). Chú ý âm đuôi.` };
+        }
+
+        if (cleanSpoken.length === 0) {
+          scoreSum += 65 * weight;
+          return { word, status: 'warning', feedback: 'Trình duyệt chưa bắt được giọng (hãy nói to, rõ sát mic hoặc dùng Chrome).' };
+        }
+
+        scoreSum += 40 * weight;
+        return { word, status: 'error', feedback: 'Chưa nhận diện được từ này hoặc bị nuốt âm.' };
       });
 
-      const total = Math.max(cleanTarget.length, 1);
-      const score = Math.min(100, Math.max(72, Math.round((matched / total) * 30 + 68)));
+      const score = Math.round(scoreSum / Math.max(1, weightSum));
+      let grade = 'Cần Cải Thiện (C)';
+      let generalAdvice = 'Bấm Nghe Mẫu (0.75x) để nghe kỹ khẩu hình và thu lại rõ ràng hơn.';
+      if (cleanSpoken.length === 0) {
+        grade = 'Chưa nhận diện giọng (Mic/STT)';
+        generalAdvice = 'Trình duyệt không nhận được chữ từ micro (Web Speech API). Hãy dùng Chrome/Edge, nói to rõ sát micro rồi chấm lại.';
+      } else if (score >= 88) {
+        grade = 'Xuất Sắc (A+)';
+        generalAdvice = 'Phát âm rất chuẩn xác, phân biệt tốt các cặp âm tối thiểu!';
+      } else if (score >= 78) {
+        grade = 'Rất Tốt (A)';
+        generalAdvice = 'Phát âm rõ ràng, chỉ cần chú ý thêm một vài âm đuôi.';
+      } else if (score >= 65) {
+        grade = 'Khá (B)';
+        generalAdvice = 'Chú ý phân biệt rõ các từ dễ nhầm lẫn trong cặp âm tối thiểu.';
+      }
+
       return {
+        success: true,
         score: score,
-        grade: score >= 90 ? 'Xuất Sắc (A+)' : (score >= 80 ? 'Rất Tốt (A)' : 'Khá (B)'),
-        engine: 'Local Phonetics Engine (Offline)',
+        grade: grade,
+        engine: 'Client Phonetic AI (Browser)',
         wordsAnalysis: analysis,
-        generalAdvice: 'Nguyên âm đối chiếu rõ ràng, ngữ điệu tự nhiên. Giữ nhịp thở ổn định khi phát âm cụm từ dài!'
+        generalAdvice: generalAdvice
       };
     }
 
@@ -2010,7 +2096,7 @@ HTML_CONTENT = r"""<!DOCTYPE html>
       } catch (e) {}
 
       if (!finalRes) {
-        finalRes = localClientEvaluate(targetText, rec.spokenText || '', currentExamSet);
+        finalRes = computeClientPhoneticScore(targetText, rec.spokenText || '');
       }
 
       rec.evalData = finalRes;
@@ -2018,6 +2104,7 @@ HTML_CONTENT = r"""<!DOCTYPE html>
         box.innerHTML = renderEvaluationHtml(finalRes);
         box.classList.remove('hidden');
       }
+      safeCreateIcons();
       if (btn) {
         btn.disabled = false;
         btn.innerHTML = `<i data-lucide="target" class="w-3.5 h-3.5"></i><span>Chấm Điểm AI</span>`;
